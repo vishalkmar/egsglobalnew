@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import MeetGreetServices from "@/components/meetandgreet/MeetandGreetServices";
 
-const HEADING_TEXT = "Meet & Greet Services";
+const HEADING_TEXT = "“Premium Guest Handling";
 
 const MeetGreetBanner: React.FC = () => {
   const [typedHeading, setTypedHeading] = useState("");
@@ -76,6 +77,7 @@ const MeetGreetBanner: React.FC = () => {
           </div>
         </div>
       </section>
+      <MeetGreetServices/>
       <Footer />
     </>
   );
