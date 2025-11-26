@@ -81,7 +81,7 @@ const flows: FlowType[] = [
   },
 ];
 
-const  MeaAttestationProcedureFlow: React.FC = () => {
+const MeaAttestationProcedureFlow: React.FC = () => {
   return (
     <section className="bg-white py-12 md:py-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -101,84 +101,112 @@ const  MeaAttestationProcedureFlow: React.FC = () => {
 
         {/* FLOW CARDS */}
         <div className="space-y-8 md:space-y-10">
-          {flows.map((flow) => (
-            <div
-              key={flow.title}
-              className={`rounded-2xl border bg-slate-50/70 border-slate-200 shadow-sm p-4 sm:p-5 md:p-6 lg:p-7 flex flex-col gap-4 md:gap-5 ${flow.color} border-l-4`}
-            >
-              {/* TITLE + SHORT LINE */}
-              <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
-                <div>
-                  <h3 className="text-lg sm:text-xl font-semibold text-slate-800">
-                    {flow.title}
-                  </h3>
-                  <p className="mt-1 text-xs sm:text-sm text-gray-600">
-                    {flow.description}
-                  </p>
+          {flows.map((flow, flowIndex) => {
+            // per-flow step card colours
+            const stepBgClass =
+              flowIndex === 0
+                ? "bg-amber-500"
+                : flowIndex === 1
+                ? "bg-sky-600"
+                : "bg-emerald-600";
+
+            const stepTitleTextClass = "text-white";
+            const stepSubTextClass =
+              flowIndex === 0
+                ? "text-amber-50/90"
+                : flowIndex === 1
+                ? "text-sky-50/90"
+                : "text-emerald-50/90";
+
+            const stepLabelTextClass = "text-white/80";
+
+            return (
+              <div
+                key={flow.title}
+                className={`rounded-2xl border bg-slate-50/70 border-slate-200 shadow-sm p-4 sm:p-5 md:p-6 lg:p-7 flex flex-col gap-4 md:gap-5 border-l-4 ${flow.color}`}
+              >
+                {/* TITLE + SHORT LINE */}
+                <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between">
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-semibold text-slate-800">
+                      {flow.title}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-sm text-gray-600">
+                      {flow.description}
+                    </p>
+                  </div>
+                  <span className="mt-1 inline-flex items-center justify-center self-start md:self-center rounded-full bg-slate-900/5 text-[11px] sm:text-xs px-3 py-1 font-medium text-slate-700">
+                    {flow.highlight}
+                  </span>
                 </div>
-                <span className="mt-1 inline-flex items-center justify-center self-start md:self-center rounded-full bg-slate-900/5 text-[11px] sm:text-xs px-3 py-1 font-medium text-slate-700">
-                  {flow.highlight}
-                </span>
-              </div>
 
-              {/* SNAKE / LINE-LIKE STEP FLOW */}
-              <div className="mt-2">
-                <div className="relative">
-                  {/* horizontal snake line behind cards (desktop only) */}
-                  <div className="hidden md:block absolute top-1/2 left-4 right-4 h-[2px] bg-gradient-to-r from-sky-300 via-emerald-300 to-rose-300 -translate-y-1/2 pointer-events-none" />
+                {/* SNAKE / LINE-LIKE STEP FLOW */}
+                <div className="mt-2">
+                  <div className="relative">
+                    {/* horizontal snake line behind cards (desktop only) */}
+                    <div className="hidden md:block absolute top-1/2 left-4 right-4 h-[2px] bg-gradient-to-r from-sky-300 via-emerald-300 to-rose-300 -translate-y-1/2 pointer-events-none" />
 
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-3 relative z-10">
-                    {flow.steps.map((step, index) => (
-                      <React.Fragment key={step.label}>
-                        {/* STEP CARD */}
-                        <div className="flex-1">
-                          <div className="relative max-w-xs md:max-w-none mx-auto">
-                            {/* small connector dot (for snake feel) */}
-                            <span className="hidden md:block absolute -top-2 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-white border border-sky-300" />
-                            <div className="rounded-xl bg-white shadow-sm border border-slate-200 px-3.5 py-3 sm:px-4 sm:py-3.5 text-center">
-                              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
-                                Step {index + 1}
-                              </p>
-                              <p className="text-sm sm:text-[0.98rem] font-medium text-slate-800">
-                                {step.label}
-                              </p>
-                              {step.sub && (
-                                <p className="mt-1 text-[11px] sm:text-xs text-gray-500">
-                                  {step.sub}
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-3 relative z-10">
+                      {flow.steps.map((step, index) => (
+                        <React.Fragment key={step.label}>
+                          {/* STEP CARD */}
+                          <div className="flex-1">
+                            <div className="relative max-w-xs md:max-w-none mx-auto">
+                              {/* small connector dot (for snake feel) */}
+                              <span className="hidden md:block absolute -top-2 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-white border border-sky-300" />
+                              <div
+                                className={`rounded-xl ${stepBgClass} shadow-sm border border-white/10 px-3.5 py-3 sm:px-4 sm:py-3.5 text-center`}
+                              >
+                                <p
+                                  className={`text-[11px] sm:text-xs font-semibold uppercase tracking-wide mb-1 ${stepLabelTextClass}`}
+                                >
+                                  Step {index + 1}
                                 </p>
-                              )}
+                                <p
+                                  className={`text-sm sm:text-[0.98rem] font-medium ${stepTitleTextClass}`}
+                                >
+                                  {step.label}
+                                </p>
+                                {step.sub && (
+                                  <p
+                                    className={`mt-1 text-[11px] sm:text-xs ${stepSubTextClass}`}
+                                  >
+                                    {step.sub}
+                                  </p>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        {/* ARROW BETWEEN STEPS (desktop + mobile) */}
-                        {index < flow.steps.length - 1 && (
-                          <div className="flex md:flex-col items-center justify-center md:justify-start">
-                            {/* mobile / tablet arrow */}
-                            <span className="md:hidden text-slate-400 text-lg">
-                              →
-                            </span>
-                            {/* desktop curved arrow-ish line */}
-                            <span className="hidden md:inline-block h-8 w-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-500 text-base shadow-sm">
-                              →
-                            </span>
-                          </div>
-                        )}
-                      </React.Fragment>
-                    ))}
+                          {/* ARROW BETWEEN STEPS (desktop + mobile) */}
+                          {index < flow.steps.length - 1 && (
+                            <div className="flex md:flex-col items-center justify-center md:justify-start">
+                              {/* mobile / tablet arrow */}
+                              <span className="md:hidden text-slate-400 text-lg">
+                                →
+                              </span>
+                              {/* desktop curved arrow-ish line */}
+                              <span className="hidden md:inline-block h-8 w-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-500 text-base shadow-sm">
+                                →
+                              </span>
+                            </div>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* FOOTNOTE FOR BRAND (neutral) */}
-              <p className="mt-3 text-[11px] sm:text-xs text-gray-500">
-                EGS assists you at every stage of this process – from state /
-                chamber authentication to MEA attestation and, where required,
-                embassy attestation – ensuring your documents are accepted
-                smoothly abroad.
-              </p>
-            </div>
-          ))}
+                {/* FOOTNOTE FOR BRAND (neutral) */}
+                <p className="mt-3 text-[11px] sm:text-xs text-gray-500">
+                  EGS assists you at every stage of this process – from state /
+                  chamber authentication to MEA attestation and, where required,
+                  embassy attestation – ensuring your documents are accepted
+                  smoothly abroad.
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

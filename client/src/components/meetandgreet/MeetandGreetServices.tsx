@@ -1,49 +1,41 @@
 import React from "react";
-import {
-  CarFront,
-  MapPin,
-  UserCheck,
-  Clock3,
-  ShieldCheck,
-  HandHeart,
-} from "lucide-react";
 
 const meetGreetSteps = [
   {
     title: "Airport Pick-Up & Drop-Off",
     description:
       "Comfortable and timely transfers to and from airports.",
-    icon: CarFront,
+    imageSrc: "/meetgreet/pickup.jpg",
   },
   {
     title: "Hotel-to-VFS Transfers",
     description:
       "Hassle-free transport between your accommodation and visa application centers.",
-    icon: MapPin,
+    imageSrc: "/meetgreet/pickup2.jpg",
   },
   {
     title: "Personalized Assistance",
     description:
       "Dedicated staff to guide and support you throughout your journey.",
-    icon: UserCheck,
+    imageSrc: "/meetgreet/personalize.jpg",
   },
   {
     title: "Real-Time Coordination",
     description:
       "Ensuring seamless transfers and on-time arrivals for appointments.",
-    icon: Clock3,
+    imageSrc: "/meetgreet/realtime.jpg",
   },
   {
     title: "Safety & Comfort",
     description:
       "Professionally trained drivers and sanitized vehicles for a secure travel experience.",
-    icon: ShieldCheck,
+    imageSrc: "/meetgreet/safe.jpg",
   },
   {
     title: "End-to-End Convenience",
     description:
       "From arrival to departure, we manage every detail for a smooth travel experience.",
-    icon: HandHeart,
+    imageSrc: "/meetgreet/experience.jpg",
   },
 ];
 
@@ -61,32 +53,33 @@ const MeetGreetServices: React.FC = () => {
 
         {/* Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-8">
-          {meetGreetSteps.map((step, idx) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={idx}
-                className="flex flex-col items-center text-center space-y-4"
-              >
-                {/* Circle icon card */}
-                <div className="w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)] flex items-center justify-center">
-                  <div className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center">
-                    <Icon className="w-9 h-9 text-slate-800" />
-                  </div>
-                </div>
-
-                {/* Text */}
-                <div className="space-y-2">
-                  <h3 className="text-base sm:text-lg font-semibold text-slate-900">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm sm:text-[0.9rem] text-slate-500 leading-relaxed max-w-xs mx-auto">
-                    {step.description}
-                  </p>
-                </div>
+          {meetGreetSteps.map((step, idx) => (
+            <div
+              key={idx}
+              className="flex flex-col items-center text-center space-y-4"
+            >
+              {/* Circle image card */}
+              <div style={{borderRadius:"50%",overflow:'hidden'}} className="w-40 h-40 sm:w-44 sm:h-44  bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)] flex items-center justify-center">
+                
+                  <img
+                    src={step.imageSrc}
+                    alt={step.title}
+                    className="w-full h-full object-cover"
+                  />
+              
               </div>
-            );
-          })}
+
+              {/* Text */}
+              <div className="space-y-2">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900">
+                  {step.title}
+                </h3>
+                <p className="text-sm sm:text-[0.9rem] text-slate-500 leading-relaxed max-w-xs mx-auto">
+                  {step.description}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
