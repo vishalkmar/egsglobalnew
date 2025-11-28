@@ -73,7 +73,7 @@ const slides: Slide[] = [
   },
 ];
 
-const AUTO_SLIDE_INTERVAL = 7000; // 7 seconds
+const AUTO_SLIDE_INTERVAL = 4000; // 7 seconds
 
 const VisaBannerCarousel: React.FC = () => {
   const [current, setCurrent] = useState(0);
