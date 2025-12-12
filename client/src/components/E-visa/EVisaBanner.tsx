@@ -1,171 +1,369 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useState } from "react";
 
-type Slide = {
-  id: number;
-  image: string;
-  badge: string;
-  titleLines: string[];
-  description: string;
-  primaryCta?: string;
-  secondaryCta?: string;
+type VisaType = "Tourist" | "Work" | "Business";
+
+const HERO = {
+  image: "/visa/bone.avif",
+  badge: "Your Trusted Visa Partner",
+  titleLines: ["Your Trusted Partner for", "Smooth & Successful Visa", "Approvals"],
+  description:
+    "EGS Group simplifies visa processing with reliable, accurate, and fully managed backend support—helping travel agencies and tour operators deliver faster approvals with complete confidence.",
 };
 
-const slides: Slide[] = [
-  {
-    id: 1,
-    image: "/visa/bone.avif",
-    badge: "Your Trusted Visa Partner",
-    titleLines: [
-      "Your Trusted Partner for",
-      "Smooth & Successful Visa",
-      "Approvals",
-    ],
-    description:
-      "EGS Group simplifies visa processing with reliable, accurate, and fully managed backend support—helping travel agencies and tour operators deliver faster approvals with complete confidence.",
-  },
-  {
-    id: 2,
-    image: "/visa/btwo.jpg",
-    badge: "Reliable & Faster Processing",
-    titleLines: ["Full-Scale Visa", "Support Designed for Travel", "  Professionals"],
-    description:
-      "From itinerary verification to document review and embassy submission, EGS ensures seamless, error-free workflows so you can focus on growing your travel business.",
-  },
-  {
-    id: 3,
-    image: "/visa/three.jpg",
-    badge: "Global Visa Coverage",
-    titleLines: ["Visas for 50+", "Destinations", "Worldwide"],
-    description:
-      "Powered by strong expertise and international compliance knowledge, EGS supports visa applications across major leisure, corporate, MICE, and student destinations with unmatched accuracy.",
-  },
-  {
-    id: 4,
-    image: "/visa/five.jpg",
-    badge: "Trusted by Thousands",
-    titleLines: ["Reliable Backend", "Team for High", "Visa Volumes"],
-    description:
-      "With a dedicated, experienced, and process-driven operations team, EGS ensures high-volume visa handling with precision, compliance, and consistent customer satisfaction.",
-  },
-];
+const COUNTRIES = [
+  "Dubai",
+  "UAE",
+  "Oman",
+  "Singapore",
+  "Vietnam",
+  "Thailand",
+  "Russia",
+  "Azerbaijan",
+  "Bahrain",
+  "Armenia",
+  "Egypt",
+  "Malaysia",
+  "Indonesia",
+  "Sri Lanka",
+  "Turkey",
+  "Qatar",
+  "Saudi Arabia",
+  "Kuwait",
+  "Jordan",
+  "Japan",
+  "South Korea",
+] as const;
 
-const AUTO_SLIDE_INTERVAL = 4000;
+type FormState = {
+  name: string;
+  email: string;
+  phone: string;
+  visaType: VisaType | "";
+  country: string;
+  days: string;
+};
 
-const VisaBannerCarousel: React.FC = () => {
-  const [current, setCurrent] = useState(0);
-  const [isHovering, setIsHovering] = useState(false);
+const ACCEPTED_FILE_TYPES = "image/*,application/pdf";
 
-  const goToSlide = (index: number) => {
-    const total = slides.length;
-    if (index < 0) setCurrent(total - 1);
-    else if (index >= total) setCurrent(0);
-    else setCurrent(index);
+export default function VisaBannerWithEVisaForm() {
+  const [form, setForm] = useState<FormState>({
+    name: "",
+    email: "",
+    phone: "",
+    visaType: "",
+    country: "",
+    days: "",
+  });
+
+  const [attachments, setAttachments] = useState<(File | null)[]>([null]);
+
+  const isFormValid = useMemo(() => {
+    if (!form.name.trim()) return false;
+    if (!form.email.trim()) return false;
+    if (!form.phone.trim()) return false;
+    if (!form.visaType) return false;
+    if (!form.country) return false;
+    if (!form.days.trim()) return false;
+    if (attachments.length === 0) return false;
+    if (attachments.some((f) => !f)) return false;
+    return true;
+  }, [form, attachments]);
+
+  const updateField = (key: keyof FormState, value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  useEffect(() => {
-    if (isHovering) return;
+  const handleFileChange = (index: number, file: File | null) => {
+    setAttachments((prev) => {
+      const next = [...prev];
+      next[index] = file;
+      return next;
+    });
+  };
 
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, AUTO_SLIDE_INTERVAL);
+  const addAttachmentField = () => setAttachments((prev) => [...prev, null]);
 
-    return () => clearInterval(timer);
-  }, [isHovering]);
+  const removeAttachmentField = (index: number) => {
+    setAttachments((prev) => {
+      const next = [...prev];
+      next.splice(index, 1);
+      return next.length ? next : [null];
+    });
+  };
 
-  const next = () => goToSlide(current + 1);
-  const prev = () => goToSlide(current - 1);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const payload = {
+      ...form,
+      days: Number(form.days),
+      attachments: attachments
+        .filter(Boolean)
+        .map((f) => ({
+          name: (f as File).name,
+          type: (f as File).type,
+          size: (f as File).size,
+        })),
+    };
+
+    console.log("E-Visa Form Payload:", payload);
+    console.log("Raw Files (FormData):", attachments);
+
+    alert("Form submitted (check console).");
+  };
 
   return (
-    <section
-      className="relative w-full h-[70vh] md:h-[90vh] pt-[60px] bg-black overflow-hidden"
-      onMouseEnter={() => setIsHovering(true)}
-      onMouseLeave={() => setIsHovering(false)}
-    >
-      {/* SLIDES WRAPPER */}
-      <div
-        className="flex h-full transition-transform duration-700 ease-out"
-        style={{ transform: `translateX(-${current * 100}%)` }}
-      >
-        {slides.map((slide) => (
-          <div
-            key={slide.id}
-            className="relative w-full h-full flex-shrink-0"
-          >
-            {/* Background image */}
-            <div
-              className="absolute inset-0 bg-center bg-cover"
-              style={{ backgroundImage: `url(${slide.image})` ,backgroundSize:'100% 100%'}}
-            />
+    <section className="relative w-full bg-white text-slate-900 mt-[70px]">
+      <div className="relative w-full min-h-[70vh] md:min-h-[85vh] overflow-hidden">
+        <div
+          className="absolute inset-0 bg-center bg-cover"
+          style={{
+    background:
+      "radial-gradient(900px 500px at 18% 25%, rgba(99,102,241,0.45) 0%, rgba(15,23,42,0) 60%)," +
+      "radial-gradient(700px 450px at 85% 30%, rgba(56,189,248,0.30) 0%, rgba(15,23,42,0) 55%)," +
+      "radial-gradient(800px 520px at 55% 85%, rgba(244,114,182,0.18) 0%, rgba(15,23,42,0) 60%)," +
+      "linear-gradient(135deg, rgba(2,6,23,1) 0%, rgba(15,23,42,1) 35%, rgba(2,6,23,1) 100%)",
+  }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/35" />
 
-            {/* Dark overlay gradient */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/20" />
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-start">
+            {/* LEFT */}
+            <div className="text-white pt-10 md:pt-14">
+              <span className="inline-flex items-center rounded-full bg-rose-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg">
+                {HERO.badge}
+              </span>
 
-            {/* Content */}
-            <div className="relative z-10 max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center">
-              <div className="max-w-xl md:max-w-2xl space-y-6 md:space-y-8">
-                {/* Badge */}
-                <span className="inline-flex items-center rounded-full bg-rose-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg">
-                  {slide.badge}
-                </span>
+              <h1 className="mt-6 text-3xl sm:text-4xl md:text-5xl lg:text-[3.2rem] font-bold leading-tight">
+                {HERO.titleLines.map((line, i) => (
+                  <span key={i} className="block">
+                    {line}
+                  </span>
+                ))}
+              </h1>
 
-                {/* Heading */}
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.2rem] font-bold leading-tight text-white space-y-1">
-                  {slide.titleLines.map((line, i) => (
-                    <span key={i} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </h1>
+              <p className="mt-5 text-sm sm:text-base md:text-lg text-slate-100 max-w-xl leading-relaxed">
+                {HERO.description}
+              </p>
 
-                {/* Description */}
-                <p className="text-sm sm:text-base md:text-lg text-slate-100 max-w-xl leading-relaxed">
-                  {slide.description}
-                </p>
-
-                {/* Agar baad mein CTA add karna ho to yahan buttons aa sakte hain */}
+              <div className="mt-7 grid grid-cols-2 gap-3 max-w-xl">
+                <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
+                  <p className="text-xs text-slate-200">Avg. Processing</p>
+                  <p className="text-base font-semibold">2–7 Working Days</p>
+                </div>
+                <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
+                  <p className="text-xs text-slate-200">Coverage</p>
+                  <p className="text-base font-semibold">50+ Destinations</p>
+                </div>
               </div>
             </div>
+
+            {/* RIGHT (Compact 2-col form) */}
+            <div className="bg-white/95 backdrop-blur rounded-2xl border border-white/20 shadow-2xl p-6 md:p-7 mt-4 md:mt-0">
+              <h2 className="text-xl md:text-2xl font-semibold text-slate-900">
+                Apply for E-Visa
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                All fields are mandatory.
+              </p>
+
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                {/* Two-column grid for inputs */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Name */}
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">
+                      Name <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      value={form.name}
+                      onChange={(e) => updateField("name", e.target.value)}
+                      type="text"
+                      placeholder="Full name"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                      required
+                    />
+                  </div>
+
+                  {/* Email */}
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">
+                      Email <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      value={form.email}
+                      onChange={(e) => updateField("email", e.target.value)}
+                      type="email"
+                      placeholder="you@example.com"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                      required
+                    />
+                  </div>
+
+                  {/* Phone */}
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">
+                      Phone <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      value={form.phone}
+                      onChange={(e) => updateField("phone", e.target.value)}
+                      type="tel"
+                      placeholder="Phone number"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                      required
+                    />
+                  </div>
+
+                  {/* Visa Type */}
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">
+                      Visa Type <span className="text-rose-500">*</span>
+                    </label>
+                    <select
+                      value={form.visaType}
+                      onChange={(e) => updateField("visaType", e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                      required
+                    >
+                      <option value="">Select type</option>
+                      <option value="Tourist">Tourist</option>
+                      <option value="Work">Work</option>
+                      <option value="Business">Business</option>
+                    </select>
+                  </div>
+
+                  {/* Country */}
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">
+                      Select Country <span className="text-rose-500">*</span>
+                    </label>
+                    <select
+                      value={form.country}
+                      onChange={(e) => updateField("country", e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                      required
+                    >
+                      <option value="">Select country</option>
+                      {COUNTRIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Days */}
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">
+                      No. of Days <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      value={form.days}
+                      onChange={(e) =>
+                        updateField("days", e.target.value.replace(/[^\d]/g, ""))
+                      }
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g. 7"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Attachments (full width) */}
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <label className="text-sm font-medium text-slate-700">
+                      Attachments (Image/PDF){" "}
+                      <span className="text-rose-500">*</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={addAttachmentField}
+                      className="text-sm font-medium text-rose-600 hover:text-rose-700"
+                    >
+                      Add another document
+                    </button>
+                  </div>
+
+                  <div className="mt-2 space-y-3">
+                    {attachments.map((file, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-slate-200 bg-white p-3"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="w-full">
+                            <p className="text-xs text-slate-500 mb-2">
+                              Document {idx + 1}{" "}
+                              <span className="text-rose-500">*</span>
+                            </p>
+
+                            <input
+                              type="file"
+                              accept={ACCEPTED_FILE_TYPES}
+                              onChange={(e) =>
+                                handleFileChange(idx, e.target.files?.[0] ?? null)
+                              }
+                              className="block w-full text-sm text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:opacity-90"
+                              required
+                            />
+
+                            {file ? (
+                              <p className="mt-2 text-xs text-slate-600">
+                                Selected:{" "}
+                                <span className="font-medium">{file.name}</span>
+                              </p>
+                            ) : (
+                              <p className="mt-2 text-xs text-slate-500">
+                                No file selected
+                              </p>
+                            )}
+                          </div>
+
+                          {attachments.length > 1 ? (
+                            <button
+                              type="button"
+                              onClick={() => removeAttachmentField(idx)}
+                              className="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50"
+                            >
+                              Remove
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="mt-2 text-xs text-slate-500">
+                    Supported: all image formats + PDF. Every attachment field is mandatory.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!isFormValid}
+                  className={`w-full rounded-xl px-4 py-3 text-sm md:text-base font-semibold shadow-md transition
+                    ${
+                      isFormValid
+                        ? "bg-rose-500 text-white hover:opacity-95 shadow-rose-400/40"
+                        : "bg-slate-200 text-slate-500 cursor-not-allowed"
+                    }`}
+                >
+                  Submit Application
+                </button>
+
+               
+              </form>
+            </div>
           </div>
-        ))}
-      </div>
-
-      {/* Left / Right Arrows */}
-      <button
-        type="button"
-        onClick={prev}
-        className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white text-lg hover:bg-black/60 transition"
-        aria-label="Previous slide"
-      >
-        ‹
-      </button>
-      <button
-        type="button"
-        onClick={next}
-        className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white text-lg hover:bg-black/60 transition"
-        aria-label="Next slide"
-      >
-        ›
-      </button>
-
-      {/* Dots */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
-        {slides.map((slide, index) => (
-          <button
-            key={slide.id}
-            onClick={() => goToSlide(index)}
-            className={`h-2.5 rounded-full transition-all ${
-              current === index
-                ? "w-6 bg-white"
-                : "w-2.5 bg-white/50 hover:bg-white/80"
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
+        </div>
       </div>
     </section>
   );
-};
-
-export default VisaBannerCarousel;
+}
