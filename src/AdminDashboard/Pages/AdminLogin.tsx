@@ -1,297 +1,246 @@
-import React, { useMemo, useState ,useEffect} from "react";
-import { ShieldCheck, BarChart3, Users, Settings, GraduationCap, LogIn, Mail, Lock, Crown } from "lucide-react";
+import BrandLogo from "@/components/BrandLogo";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { KeyRound, Loader2, Lock, LogIn, Mail, ShieldCheck, Smartphone } from "lucide-react";
 import { z } from "zod";
+import { apiFetch } from "@/lib/http";
 
-// strict-ish email regex
 const emailSchema = z
   .string()
   .trim()
   .min(6, "Email is required")
   .max(120, "Email too long")
-  .regex(
-    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/,
-    "Invalid email format"
-  );
+  .regex(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/, "Invalid email format");
 
-// strong password rules (change as per your policy)
-const passwordSchema = z
-  .string()
-  .min(8, "Password must be at least 8 characters")
-  .max(64, "Password too long")
-  
+type Methods = { email: boolean; totp: boolean };
 
-const loginSchema = z.object({
-  email: emailSchema,
-  password: passwordSchema,
-  accessLevel: z.literal("Super Admin"),
-});
+const inputBox =
+  "mt-1 flex h-11 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 focus-within:ring-2 focus-within:ring-[#294d6b]";
 
-const EGS_BRAND = "#294d6b";
-
+/**
+ * Admin sign-in: step 1 email + password, step 2 security code(s).
+ * No token is ever stored in the browser; the server sets httpOnly cookies.
+ */
 export default function AdminLogin() {
+  const [step, setStep] = useState<"password" | "mfa">("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  // only super admin
-  const accessLevel: "Super Admin" = "Super Admin";
-
+  const [methods, setMethods] = useState<Methods>({ email: true, totp: false });
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [emailCode, setEmailCode] = useState("");
+  const [totpCode, setTotpCode] = useState("");
   const [loading, setLoading] = useState(false);
-  const [emailErr, setEmailErr] = useState("");
-  const [passErr, setPassErr] = useState("");
-  const [formErr, setFormErr] = useState("");
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  const firstCodeRef = useRef<HTMLInputElement>(null);
 
-  const API_BASE = import.meta.env.VITE_API_URL;
+  const emailValid = useMemo(() => emailSchema.safeParse(email).success, [email]);
 
-  const isValid = useMemo(() => {
-    const r = loginSchema.safeParse({ email, password, accessLevel });
-    return r.success;
-  }, [email, password]);
+  // already signed in? go to the dashboard
+  useEffect(() => {
+    apiFetch("/auth/admin/me")
+      .then((r) => r.ok && window.location.replace("/admin/dashboard"))
+      .catch(() => undefined);
+  }, []);
 
-  const validateUI = () => {
-    setEmailErr("");
-    setPassErr("");
-    setFormErr("");
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearInterval(t);
+  }, [cooldown]);
 
-    const r = loginSchema.safeParse({ email, password, accessLevel });
-    if (r.success) return true;
-
-    // show field-wise errors
-    for (const issue of r.error.issues) {
-      if (issue.path[0] === "email") setEmailErr(issue.message);
-      if (issue.path[0] === "password") setPassErr(issue.message);
-    }
-    return false;
+  const post = async (path: string, body: unknown) => {
+    const res = await apiFetch(path, { method: "POST", body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
   };
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const submitPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
-
-    const ok = validateUI();
-    if (!ok) return;
-
+    setError("");
+    if (!emailValid || !password) return setError("Enter your email and password.");
     setLoading(true);
-
     try {
-      const res = await fetch(`${API_BASE}/auth/admin/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include", // cookie auth support
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-          accessLevel, // always "Super Admin"
-        }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setFormErr(data?.message || "Invalid credentials");
-        setLoading(false);
+      const { ok, data } = await post("/auth/admin/login", { email: email.trim(), password });
+      if (!ok) return setError(data?.message || "Invalid credentials");
+      setPassword(""); // never keep the password in memory longer than needed
+      if (data.mfaRequired === false) {
+        window.location.replace("/admin/dashboard");
         return;
       }
-
-      // optional: if backend returns token and you want localStorage (cookie-only better)
-      if (data?.token) localStorage.setItem("admin_token", data.token);
-
-      // ✅ Use replace so login not in history
-      window.location.replace("/admin/dashboard");
-    } catch (err: any) {
-      setFormErr(err?.message || "Network error");
+      setMethods(data.methods || { email: true, totp: false });
+      setSentTo(data.sentTo || null);
+      setStep("mfa");
+      setCooldown(30);
+      setTimeout(() => firstCodeRef.current?.focus(), 50);
+    } catch {
+      setError("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-  const token = localStorage.getItem("admin_token"); // 👈 admin token key (change if yours is "token")
-  if (!token) return;
-
-  const verifyAdminTokenAndRedirect = async () => {
+  const submitCodes = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setError("");
+    if ((methods.email && !/^\d{6}$/.test(emailCode)) || (methods.totp && !/^\d{6}$/.test(totpCode))) {
+      return setError("Enter the 6-digit code(s).");
+    }
+    setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/auth/admin/me`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        credentials: "include",
-      });
-
-      if (res.ok) {
-        window.location.replace("/admin/dashboard");
-        return;
+      const body: Record<string, string> = {};
+      if (methods.email) body.emailCode = emailCode;
+      if (methods.totp) body.totpCode = totpCode;
+      const { ok, data } = await post("/auth/admin/login/verify", body);
+      if (!ok) {
+        if (/expired|start again/i.test(data?.message || "")) {
+          setStep("password");
+          setEmailCode("");
+          setTotpCode("");
+        }
+        return setError(data?.message || "Invalid code");
       }
-
-      // token invalid
-      localStorage.removeItem("admin_token");
-    } catch (e) {
-      // network issue -> optional: token remove mat karo
-      // localStorage.removeItem("admin_token");
+      window.location.replace("/admin/dashboard");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  verifyAdminTokenAndRedirect();
-}, [API_BASE]);
+  const resend = async () => {
+    if (cooldown > 0) return;
+    setError("");
+    setInfo("");
+    const { ok, data } = await post("/auth/admin/login/resend", {});
+    if (!ok) {
+      setStep("password");
+      return setError(data?.message || "Please sign in again.");
+    }
+    setInfo("A new code has been sent.");
+    setCooldown(30);
+  };
 
-
-  return (
-    <div
-      className="min-h-screen w-full flex items-center justify-center px-4 py-10"
-      style={{ background: `linear-gradient(135deg, ${EGS_BRAND} 0%, #1f3850 55%, #122130 100%)` }}
-    >
-      <div className="w-full max-w-6xl rounded-[34px] overflow-hidden shadow-[0_35px_80px_rgba(0,0,0,0.35)] border border-white/10 bg-white">
-        <div className="grid grid-cols-1 lg:grid-cols-2">
-          {/* LEFT PANEL */}
-          <div
-            className="relative hidden lg:block text-white px-8 py-10 lg:px-12 lg:py-14"
-            style={{ background: `linear-gradient(135deg, ${EGS_BRAND} 0%, #1f3850 55%, #122130 100%)` }}
-          >
-            <div
-              className="absolute inset-0 opacity-20"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)",
-                backgroundSize: "56px 56px",
-              }}
-            />
-            <div className="relative z-10">
-              <div className="h-14 w-14 rounded-full bg-white/15 flex items-center justify-center">
-                <GraduationCap className="h-7 w-7" />
-              </div>
-
-              <div className="mt-8">
-                <div className="text-4xl font-extrabold tracking-tight">EGS Admin Portal</div>
-                <div className="mt-3 max-w-md text-white/85 text-base leading-relaxed">
-                  Evren Global Solution operations and super admin access.
-                </div>
-              </div>
-
-              <div className="mt-10 space-y-4 max-w-md">
-                <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Secure Admin Access" />
-                <Feature icon={<BarChart3 className="h-5 w-5" />} title="Real-time Analytics" />
-                <Feature icon={<Users className="h-5 w-5" />} title="User Management" />
-                <Feature icon={<Settings className="h-5 w-5" />} title="Complete Control Panel" />
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT PANEL */}
-          <div className="px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-14 bg-white">
-            <div className="max-w-md mx-auto">
-              <div className="lg:hidden text-center mb-6">
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#294d6b]/10 text-[#294d6b]">
-                  <GraduationCap className="h-6 w-6" />
-                </div>
-                <p className="mt-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#294d6b]">
-                  Evren Global Solution
-                </p>
-              </div>
-              <div className="text-center">
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Welcome Back!</h1>
-                <p className="mt-2 text-sm text-slate-500">Sign in as Super Admin</p>
-              </div>
-
-              <form onSubmit={onSubmit} className="mt-6 sm:mt-8 space-y-5">
-                {/* EMAIL */}
-                <div>
-                  <label className="text-xs font-semibold text-slate-600">Email Address</label>
-                  <div className="mt-1 h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#294d6b]">
-                    <Mail className="h-4 w-4 text-slate-500" />
-                    <input
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (emailErr) setEmailErr("");
-                        if (formErr) setFormErr("");
-                      }}
-                      onBlur={() => {
-                        const r = emailSchema.safeParse(email);
-                        setEmailErr(r.success ? "" : r.error.issues[0]?.message || "Invalid email");
-                      }}
-                      type="email"
-                      className="w-full bg-transparent outline-none text-sm text-slate-900"
-                      placeholder="admin@evrenglobalsolution.com"
-                      autoComplete="email"
-                    />
-                  </div>
-                  {emailErr ? <p className="mt-2 text-xs text-red-600">{emailErr}</p> : null}
-                </div>
-
-                {/* PASSWORD */}
-                <div>
-                  <label className="text-xs font-semibold text-slate-600">Password</label>
-                  <div className="mt-1 h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#294d6b]">
-                    <Lock className="h-4 w-4 text-slate-500" />
-                    <input
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        if (passErr) setPassErr("");
-                        if (formErr) setFormErr("");
-                      }}
-                      onBlur={() => {
-                        const r = passwordSchema.safeParse(password);
-                        setPassErr(r.success ? "" : r.error.issues[0]?.message || "Invalid password");
-                      }}
-                      type="password"
-                      className="w-full bg-transparent outline-none text-sm text-slate-900"
-                      placeholder="Enter password"
-                      autoComplete="current-password"
-                    />
-                  </div>
-                  {passErr ? (
-                    <p className="mt-2 text-xs text-red-600">{passErr}</p>
-                  ) : (
-                    <p className="mt-2 text-[11px] text-slate-500">
-                      Min 8 chars, uppercase, lowercase, number, special character.
-                    </p>
-                  )}
-                </div>
-
-                {/* ACCESS LEVEL (fixed) */}
-                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
-                  <div className="text-sm font-semibold text-slate-900">Access Level</div>
-                  <div className="mt-3 flex items-start gap-3 p-3 rounded-2xl bg-white border border-slate-200">
-                    <div className="mt-0.5 h-8 w-8 rounded-xl bg-slate-100 grid place-items-center">
-                      <Crown className="h-4 w-4 text-slate-700" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-semibold text-slate-900">Super Admin</div>
-                      <div className="text-xs text-slate-500">Full system access and admin management</div>
-                    </div>
-                  </div>
-                </div>
-
-                {formErr ? <p className="text-sm text-red-600 text-center">{formErr}</p> : null}
-
-                {/* SUBMIT */}
-                <button
-                  type="submit"
-                  disabled={!isValid || loading}
-                  className={`w-full h-12 rounded-2xl font-semibold text-white flex items-center justify-center gap-2 transition
-                    ${!isValid || loading ? "bg-slate-300 cursor-not-allowed" : "bg-[#294d6b] hover:bg-[#1f3b54]"}`}
-                >
-                  <LogIn className="h-5 w-5" />
-                  {loading ? "Signing In..." : "Sign In"}
-                </button>
-
-                <div className="pt-2 border-t border-slate-200" />
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+  const codeInput = (value: string, set: (v: string) => void, ref?: React.Ref<HTMLInputElement>) => (
+    <input
+      ref={ref}
+      value={value}
+      onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 6))}
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      maxLength={6}
+      placeholder="6-digit code"
+      className="w-full bg-transparent text-base tracking-[0.3em] text-slate-900 outline-none placeholder:tracking-normal placeholder:text-slate-400"
+    />
   );
-}
 
-function Feature({ icon, title }: { icon: React.ReactNode; title: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="h-9 w-9 rounded-xl bg-white/12 flex items-center justify-center">{icon}</div>
-      <div className="text-sm font-semibold text-white/95">{title}</div>
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#294d6b] via-[#1f3850] to-[#122130] px-4 py-8">
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white p-6 shadow-2xl sm:p-8">
+        <div className="text-center">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#294d6b]/10 text-[#294d6b]">
+            <BrandLogo compact />
+          </div>
+          <h1 className="mt-3 text-xl font-bold text-slate-900 sm:text-2xl">EGS Admin Sign in</h1>
+          <p className="mt-1 text-xs text-slate-500">
+            {step === "password" ? "Email and password" : "Security verification"}
+          </p>
+        </div>
+
+        {error && <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</div>}
+        {info && !error && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{info}</div>}
+
+        {step === "password" ? (
+          <form onSubmit={submitPassword} className="mt-5 space-y-4" autoComplete="on">
+            <div>
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Email</label>
+              <div className={inputBox}>
+                <Mail className="h-4 w-4 text-slate-500" />
+                <input
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  type="email"
+                  autoComplete="username"
+                  className="w-full bg-transparent text-sm text-slate-900 outline-none"
+                  placeholder="admin email"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Password</label>
+              <div className={inputBox}>
+                <Lock className="h-4 w-4 text-slate-500" />
+                <input
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  type="password"
+                  autoComplete="current-password"
+                  maxLength={128}
+                  className="w-full bg-transparent text-sm text-slate-900 outline-none"
+                  placeholder="password"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={loading || !emailValid || !password}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#294d6b] text-sm font-semibold text-white hover:bg-[#1f3b54] disabled:opacity-50"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
+              Continue
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={submitCodes} className="mt-5 space-y-4">
+            {methods.email && (
+              <div>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Email code</label>
+                <div className={inputBox}>
+                  <KeyRound className="h-4 w-4 text-slate-500" />
+                  {codeInput(emailCode, setEmailCode, firstCodeRef)}
+                </div>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
+                  <span>Sent to {sentTo || "your security email"}</span>
+                  <button type="button" onClick={resend} disabled={cooldown > 0} className="font-semibold text-[#294d6b] disabled:text-slate-400">
+                    {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {methods.totp && (
+              <div>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Authenticator app code</label>
+                <div className={inputBox}>
+                  <Smartphone className="h-4 w-4 text-slate-500" />
+                  {codeInput(totpCode, setTotpCode, methods.email ? undefined : firstCodeRef)}
+                </div>
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#294d6b] text-sm font-semibold text-white hover:bg-[#1f3b54] disabled:opacity-50"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+              Verify and sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStep("password");
+                setEmailCode("");
+                setTotpCode("");
+                setError("");
+              }}
+              className="w-full text-center text-xs font-semibold text-slate-500 hover:text-[#294d6b]"
+            >
+              Use a different account
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

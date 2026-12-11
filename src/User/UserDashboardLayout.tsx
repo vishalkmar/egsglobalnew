@@ -1,255 +1,136 @@
-
-import React, { useMemo, useState,useEffect } from "react";
+import BrandLogo from "@/components/BrandLogo";
+import React from "react";
 import { Link, useLocation } from "wouter";
 import useUserPrefill from "@/hooks/useUserPrefill";
-
+import { logoutUser } from "@/lib/http";
+import { ChevronDown, ExternalLink, FolderOpen, LogOut, UserRound } from "lucide-react";
 import {
-  LayoutDashboard,
-  ClipboardList,
-  Wallet,
-  UserCircle2,
-  Settings,
-  Pencil,
-  Trash2,
-  Menu,
-  LogOut,
-  X,
-  ChevronRight,
-  Receipt,
-  FileText,Handshake,ShieldCheck,Ticket,CalendarCheck,BadgeCheck,Languages,Sticker
-} from "lucide-react";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { serviceByPath } from "./userServices";
+import ServiceCards from "./components/ServiceCards";
 
-type NavItem = {
-  label: string;
-  to: string;
-  icon: React.ElementType;
-};
+/** Application lists use the full content width. */
+const WIDE_PAGES = ["/user/applications"];
 
-export default function UserLayout({ children }: { children: React.ReactNode }) {
-
-    const { user } = useUserPrefill();
-
-  const userName = user?.name || "User";
-
+export default function UserLayout({ children }: { children?: React.ReactNode }) {
+  const { user } = useUserPrefill();
+  const firstName = (user?.name || "").trim().split(/\s+/)[0] || "there";
   const [location, setLocation] = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
-const navItems: NavItem[] = useMemo(
-  () => [
-    { label: "Dashboard", to: "/user/dashboard", icon: LayoutDashboard },
-    { label: "MEA Attestation", to: "/user/mea-attestation", icon: BadgeCheck },
-    { label: "PCC Legalization", to: "/user/pcc-legalization", icon: FileText },
-    { label: "Translation", to: "/user/translation", icon: Languages },
-    // { label: "Sticker Visa", to: "/user/sticker-visa", icon: Sticker },
-    { label: "E-Visa", to: "/user/e-visa", icon: Sticker },
-    { label: "Assistant & Appointment", to: "/user/assistant-appointment", icon: CalendarCheck },
-    { label: "Dummy Ticket", to: "/user/dummy-ticket", icon: Ticket },
-    { label: "Insurance", to: "/user/insurance", icon: ShieldCheck },
-    { label: "Meet & Greet", to: "/user/meet-greet", icon: Handshake },
-    { label: "HRD Attestation", to: "/user/hrd-attestation", icon: FileText },
-    { label: "Transactions", to: "/user/transactions", icon: Receipt },
-    { label: "Profile", to: "/user/profile", icon: UserCircle2 },
-  ],
-  []
-);
+  const activeService = serviceByPath(location);
+  const pageTitle =
+    activeService?.label ||
+    (location.startsWith("/user/track")
+      ? "Track Application"
+      : location.startsWith("/user/profile")
+        ? "Profile"
+        : location.startsWith("/user/applications")
+          ? "My Applications"
+          : "Dashboard");
+  const isServiceHome = Boolean(activeService) || location === "/user/dashboard";
+  const isWide = WIDE_PAGES.some((p) => location.startsWith(p));
 
-  const routeTitles: Record<string, string> = {
-    "/user/track": "Track Application",
-  };
-
-  const activeTitle =
-    Object.entries(routeTitles).find(([prefix]) => location.startsWith(prefix))?.[1] ||
-    navItems.find((x) => location === x.to || location.startsWith(x.to + "/"))?.label ||
-    "Dashboard";
-
-  const toggleSidebar = () => {
-    if (window.innerWidth < 1024) setMobileOpen((v) => !v);
-    else setCollapsed((v) => !v);
-  };
-
-
-const logout = async () => {
-  try {
-    await fetch(`${import.meta.env.VITE_API_URL}/auth/user/logout`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-    });
-  } catch (e) {
-    // ignore
-  } finally {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("token");
-
-    // ✅ history replace (dashboard back me nahi aayega)
+  const logout = async () => {
+    await logoutUser(); // ends the session on the server and clears cookies
+    // replace history so the Back button does not return to the portal
     window.location.replace("/");
-  }
-};
-
-
-
-  const Sidebar = ({ isMobile = false }: { isMobile?: boolean }) => (
-    <aside
-      className={[
-        "h-full text-white flex flex-col",
-        isMobile ? "w-80" : collapsed ? "w-20" : "w-72",
-      ].join(" ")}
-      style={{ backgroundColor: "#294d6b" }}
-    >
-      {/* Brand */}
-      <div className="px-4 py-5 border-b border-white/10 flex items-center gap-3">
-        <div className="h-10 w-10 rounded-xl bg-white/10 grid place-items-center">
-          <span className="text-lg font-semibold">U</span>
-        </div>
-
-        {(isMobile || !collapsed) && (
-          <div className="leading-tight">
-            <div className="font-semibold">User Dashboard</div>
-            <div className="text-xs text-white/70">Track your requests</div>
-          </div>
-        )}
-      </div>
-
-      
-      {/* Nav */}
-      <nav className="flex-1 px-2 py-3 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location === item.to;
-
-          return (
-            <Link key={item.to} href={item.to}>
-              <a
-                onClick={() => isMobile && setMobileOpen(false)}
-                className={[
-                  "w-full flex items-center gap-3 rounded-xl px-3 py-3 transition",
-                  isActive ? "bg-white/15" : "hover:bg-white/10",
-                  collapsed && !isMobile ? "justify-center" : "justify-start",
-                ].join(" ")}
-              >
-                <Icon className="h-5 w-5 opacity-95" />
-                {(isMobile || !collapsed) && (
-                  <div className="flex-1 flex items-center justify-between">
-                    <span className="text-sm font-medium">{item.label}</span>
-                    {isActive && <ChevronRight className="h-4 w-4 opacity-80" />}
-                  </div>
-                )}
-              </a>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Footer */}
-      <div className="px-3 py-4 border-t border-white/10">
-        <div
-          className={[
-            "rounded-2xl bg-white/10 px-3 py-3",
-            collapsed && !isMobile ? "text-center" : "",
-          ].join(" ")}
-        >
-          <div className="text-xs text-white/70">Logged in as</div>
-          {collapsed && !isMobile ? (
-            <div className="text-sm font-semibold">{user?.email || userName}</div>
-          ) : (
-            <div>
-              <div className="text-sm font-semibold">{userName}</div>
-              <div className="text-xs text-white/70">{user?.email || ""}</div>
-            </div>
-          )}
-        </div>
-      </div>
-    </aside>
-  );
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className="absolute left-0 top-0 bottom-0 shadow-2xl">
-            <Sidebar isMobile />
-          </div>
-        </div>
-      )}
+    <div className="min-h-screen bg-gradient-to-b from-[#294d6b]/[0.07] via-slate-50 to-slate-50">
+      {/* ---------- Header ---------- */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/user/dashboard" className="flex min-w-0 items-center gap-3">
+            <BrandLogo compact />
+            <div className="min-w-0 leading-tight">
+              <div className="text-[11px] text-slate-500">EGS Group User Portal</div>
+              <div className="break-words text-sm font-semibold text-slate-900">{pageTitle}</div>
+            </div>
+          </Link>
 
-      <div className="flex min-h-screen">
-        {/* Desktop Sidebar */}
-        <div className="hidden lg:block">
-          <Sidebar />
-        </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/"
+              className="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition hover:border-[#294d6b]/30 hover:text-[#294d6b] sm:inline-flex"
+            >
+              Visit Site
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
 
-        {/* Main */}
-        <div className="flex-1 flex flex-col">
-          {/* Topbar */}
-          <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-            <div className="h-16 px-4 sm:px-6 flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
                 <button
-                  onClick={toggleSidebar}
-                  className="h-10 w-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 grid place-items-center"
-                  aria-label="Toggle sidebar"
+                  type="button"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg pl-1 pr-1.5 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#294d6b]/30"
+                  aria-label="User menu"
                 >
-                  <Menu className="h-5 w-5 text-[#294d6b]" />
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-[#294d6b] text-xs font-semibold text-white">
+                    {(user?.name || "U").charAt(0).toUpperCase()}
+                  </span>
+                  <span className="hidden text-xs font-semibold text-slate-800 sm:inline">
+                    Hi, {firstName}
+                  </span>
+                  <ChevronDown className="h-4 w-4 text-slate-500" />
                 </button>
-
-                <div className="hidden sm:block">
-                  <div className="text-sm text-slate-500">EGS Group User Portal</div>
-                  <div className="text-base font-semibold text-slate-900">{activeTitle}</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="hidden sm:flex items-center gap-2 text-slate-700">
-                  <span className="text-sm"><Link to="/" className="text-primary">Visit site</Link></span>
-                </div>
-
-                <button
-                  onClick={logout}
-                  className="h-10 px-4 rounded-xl border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 flex items-center gap-2 font-medium"
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 rounded-xl">
+                <DropdownMenuLabel className="font-normal">
+                  <div className="text-sm font-semibold text-slate-900">{user?.name || "User"}</div>
+                  <div className="break-all text-xs text-slate-500">{user?.email || ""}</div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => setLocation("/user/applications")}>
+                  <FolderOpen className="h-4 w-4 text-[#294d6b]" />
+                  My Applications
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer gap-2" onSelect={() => setLocation("/user/profile")}>
+                  <UserRound className="h-4 w-4 text-[#294d6b]" />
+                  Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem className="cursor-pointer gap-2 sm:hidden" onSelect={() => setLocation("/")}>
+                  <ExternalLink className="h-4 w-4 text-[#294d6b]" />
+                  Visit Site
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  className="cursor-pointer gap-2 text-rose-600 focus:bg-rose-50 focus:text-rose-700"
+                  onSelect={logout}
                 >
                   <LogOut className="h-4 w-4" />
                   Logout
-                </button>
-
-                {mobileOpen && (
-                  <button
-                    onClick={() => setMobileOpen(false)}
-                    className="lg:hidden h-10 w-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 grid place-items-center"
-                    aria-label="Close menu"
-                  >
-                    <X className="h-5 w-5 text-slate-700" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </header>
-
-          {/* Content */}
-          <main className="flex-1 p-4 sm:p-6">
-            <div className="max-w-6xl mx-auto">
-              <div className="rounded-3xl bg-white shadow-sm border border-slate-200 overflow-hidden">
-                {/* <div className="px-6 py-6 border-b border-slate-100">
-                  <h1 className="text-2xl sm:text-3xl font-semibold text-teal-900">
-                    {activeTitle}
-                  </h1>
-                  <div className="mt-2 text-sm text-slate-500">
-                    Track your applications, payments, and profile settings here.
-                  </div>
-                </div> */}
-
-                <div className="p-6">
-                  {children}
-                </div>
-              </div>
-            </div>
-          </main>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
-      </div>
+      </header>
+
+      <main className={`mx-auto space-y-3 px-3 py-3 sm:space-y-4 sm:px-6 sm:py-5 ${isServiceHome ? "max-w-4xl" : "max-w-7xl"}`}>
+        {isServiceHome ? (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h1 className="text-base font-semibold tracking-tight text-slate-900 sm:text-xl">How can we help you, {firstName}?</h1>
+                <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">Choose a service to start your application.</p>
+              </div>
+              <Link href="/user/applications" className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] sm:inline-flex font-semibold text-[#294d6b] shadow-sm transition hover:bg-slate-50">
+                <FolderOpen className="h-4 w-4" /> My Applications
+              </Link>
+            </div>
+            <section aria-label="Start an application"><ServiceCards /></section>
+            {children}
+          </>
+        ) : (
+          <section className={`rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4 ${isWide ? "" : "mx-auto max-w-4xl"}`}>{children}</section>
+        )}
+      </main>
     </div>
   );
 }

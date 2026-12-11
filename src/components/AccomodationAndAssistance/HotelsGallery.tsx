@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -27,7 +28,7 @@ const hotels = [
     price: "₹25,000/night",
     rating: 4.9,
     reviews: 2145,
-    image: "https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-258154.jpg",
     amenities: ["WiFi", "Pool", "Spa", "Restaurant", "Bar"],
     description: "Luxury 5-star hotel offering world-class amenities and exceptional service in the heart of Delhi's diplomatic enclave."
   },
@@ -38,7 +39,7 @@ const hotels = [
     price: "₹22,000/night",
     rating: 4.8,
     reviews: 1876,
-    image: "https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-189296.jpg",
     amenities: ["WiFi", "Pool", "Spa", "Restaurant", "Gym"],
     description: "Iconic luxury hotel overlooking Delhi Golf Course, known for impeccable service and elegant rooms."
   },
@@ -49,7 +50,7 @@ const hotels = [
     price: "₹20,000/night",
     rating: 4.7,
     reviews: 2341,
-    image: "https://images.pexels.com/photos/271624/pexels-photo-271624.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-271624.jpg",
     amenities: ["WiFi", "Pool", "Spa", "Restaurant", "Business Center"],
     description: "Heritage hotel blending old-world charm with modern luxury, located near India Gate."
   },
@@ -60,7 +61,7 @@ const hotels = [
     price: "₹15,000/night",
     rating: 4.6,
     reviews: 1567,
-    image: "https://images.pexels.com/photos/1648771/pexels-photo-1648771.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-1648771.jpg",
     amenities: ["WiFi", "Pool", "Restaurant", "Bar", "Gym"],
     description: "Modern lifestyle hotel near airport with contemporary design and vibrant atmosphere."
   },
@@ -71,7 +72,7 @@ const hotels = [
     price: "₹8,500/night",
     rating: 4.5,
     reviews: 987,
-    image: "https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-106399.jpg",
     amenities: ["WiFi", "Pool", "Restaurant", "Gym", "Parking"],
     description: "Premium business hotel with excellent conference facilities and comfortable rooms."
   },
@@ -82,7 +83,7 @@ const hotels = [
     price: "₹7,500/night",
     rating: 4.4,
     reviews: 876,
-    image: "https://images.pexels.com/photos/587741/pexels-photo-587741.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-587741.jpg",
     amenities: ["WiFi", "Pool", "Restaurant", "Gym", "Concierge"],
     description: "Full-service hotel ideal for both business and leisure travelers with modern amenities."
   },
@@ -93,7 +94,7 @@ const hotels = [
     price: "₹12,000/night",
     rating: 4.6,
     reviews: 1432,
-    image: "https://images.pexels.com/photos/802024/pexels-photo-802024.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-802024.jpg",
     amenities: ["WiFi", "Pool", "Spa", "Restaurant", "Gym"],
     description: "Elegant hotel with spacious rooms, multiple dining options, and extensive banquet facilities."
   },
@@ -104,7 +105,7 @@ const hotels = [
     price: "₹10,000/night",
     rating: 4.5,
     reviews: 1123,
-    image: "https://images.pexels.com/photos/164595/pexels-photo-164595.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    image: "/media/stock-164595.jpg",
     amenities: ["WiFi", "Pool", "Spa", "Restaurant", "Bar"],
     description: "Luxury hotel in the heart of Delhi with rich heritage architecture and modern comforts."
   }
@@ -176,7 +177,7 @@ export default function HotelGallery() {
           {priceRanges.map((range) => (
             <button
               key={range.value}
-              onClick={() => setFilter(range.value)}
+              aria-pressed={filter === range.value} onClick={() => setFilter(range.value)}
               className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
                 filter === range.value
                   ? "text-white shadow-md"
@@ -197,13 +198,13 @@ export default function HotelGallery() {
               className="group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer"
               data-aos="fade-up"
               data-aos-delay={(index % 8) * 50}
-              onClick={() => setSelectedHotel(hotel)}
+
             >
               {/* Image */}
               <div className="relative h-56 overflow-hidden">
                 <img
                   src={hotel.image}
-                  alt={hotel.name}
+                  alt={`Representative accommodation for ${hotel.name}`}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -246,7 +247,7 @@ export default function HotelGallery() {
                 </div>
                 
                 {/* View Details Button */}
-                <button 
+                <button onClick={() => setSelectedHotel(hotel)}
                   className="w-full mt-2 py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2"
                   style={{ backgroundColor: `${PRIMARY_COLOR}10`, color: PRIMARY_COLOR }}
                 >
@@ -267,28 +268,18 @@ export default function HotelGallery() {
       </div>
 
       {/* Modal for Hotel Details */}
-      {selectedHotel && (
-        <div 
-          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          onClick={() => setSelectedHotel(null)}
-        >
-          <div 
-            className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Dialog open={!!selectedHotel} onOpenChange={(open) => { if (!open) setSelectedHotel(null); }}>
+        <DialogContent className="hotel-detail-dialog" aria-describedby={undefined}>
+          {selectedHotel && <>
+            <DialogTitle className="sr-only">{selectedHotel.name}</DialogTitle>
             {/* Modal Header */}
             <div className="relative h-64 md:h-80">
               <img
                 src={selectedHotel.image}
-                alt={selectedHotel.name}
+                alt="Representative accommodation imagery"
                 className="w-full h-full object-cover"
               />
-              <button
-                onClick={() => setSelectedHotel(null)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center hover:bg-black/70 transition"
-              >
-                <X className="w-5 h-5 text-white" />
-              </button>
+
             </div>
             
             {/* Modal Content */}
@@ -330,16 +321,16 @@ export default function HotelGallery() {
                 </div>
               </div>
               
-              <button 
-                className="w-full py-3 rounded-xl text-white font-semibold transition-all duration-300 hover:opacity-90"
+              <a href="/contact"
+                className="flex justify-center w-full py-3 rounded-xl text-white font-semibold transition-all duration-300 hover:opacity-90"
                 style={{ backgroundColor: PRIMARY_COLOR }}
               >
                 Book This Hotel
-              </button>
+              </a>
             </div>
-          </div>
-        </div>
-      )}
+          </>}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

@@ -3,10 +3,10 @@
 import React, { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { 
-  FileText, 
-  Globe, 
-  CheckCircle, 
+import {
+  FileText,
+  Globe,
+  CheckCircle,
   Sparkles,
   Shield,
   Clock,
@@ -93,34 +93,34 @@ export default function TranslationServicesAtGlance() {
   }, []);
 
   return (
-    <section className="py-16 md:py-24 bg-[#f5f6f8] relative">
+    <section id="translation-services" className="py-16 md:py-24 bg-[#f5f6f8] relative">
       {/* Subtle Dots Pattern */}
       <div className="absolute inset-0 opacity-30" style={{
         backgroundImage: `radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 1px)`,
         backgroundSize: '32px 32px'
       }} />
-      
+
       {/* Decorative Circles */}
       <div className="absolute top-20 right-10 w-64 h-64 rounded-full bg-[#294d6b]/5 blur-3xl" />
       <div className="absolute bottom-20 left-10 w-80 h-80 rounded-full bg-[#1a3650]/5 blur-3xl" />
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="text-center mb-12 md:mb-16" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 shadow-sm border border-[#294d6b]/10">
             <Languages className="w-4 h-4" style={{ color: PRIMARY_COLOR }} />
             <span className="text-sm font-medium" style={{ color: PRIMARY_COLOR }}>Translation Services</span>
           </div>
-          
+
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4" style={{ color: PRIMARY_COLOR }}>
             Professional Translation Solutions
           </h2>
-          
+
           <p className="text-gray-600 text-base md:text-lg max-w-2xl mx-auto">
             High-accuracy translation services designed for legal validation, embassy submission, and immigration compliance.
           </p>
-          
+
           <div className="flex justify-center mt-5">
             <div className="w-20 h-1 rounded-full" style={{ backgroundColor: PRIMARY_COLOR }} />
           </div>
@@ -130,7 +130,7 @@ export default function TranslationServicesAtGlance() {
         <div className="grid lg:grid-cols-2 gap-8">
           {TRANSLATION_CARDS.map((card, cardIndex) => {
             const Icon = card.icon;
-            
+
             return (
               <div
                 key={card.id}
@@ -156,7 +156,7 @@ export default function TranslationServicesAtGlance() {
                     {card.description}
                   </p>
                 </div>
-                
+
                 {/* Categories */}
                 <div className="p-6 space-y-5">
                   {card.categories.map((cat, catIndex) => (
@@ -178,7 +178,7 @@ export default function TranslationServicesAtGlance() {
                     </div>
                   ))}
                 </div>
-                
+
                 {/* Footer */}
                 <div className="px-6 pb-6 pt-3 border-t border-gray-100">
                   <div className="flex items-center justify-between">
@@ -186,17 +186,17 @@ export default function TranslationServicesAtGlance() {
                       <Shield className="w-3.5 h-3.5 text-gray-400" />
                       <span className="text-xs text-gray-400">Certified Translation</span>
                     </div>
-                    <button className="text-sm font-medium flex items-center gap-1 transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
+                    <a href="/contact"  className="text-sm font-medium flex items-center gap-1 transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
                       Learn More
                       <ArrowRight className="w-4 h-4" />
-                    </button>
+                    </a>
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
-        
+
         {/* Trust Badges */}
         <div className="flex flex-wrap justify-center gap-6 mt-12 pt-6 border-t border-gray-200" data-aos="fade-up">
           {[

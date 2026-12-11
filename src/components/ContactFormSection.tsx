@@ -87,7 +87,7 @@ export default function ContactFormSection({
     try {
       const res = await fetch(`${API_BASE}/contact/sendcontactemail`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Requested-With": "XMLHttpRequest" },
         body: JSON.stringify(parsed.data),
       });
 
@@ -114,7 +114,7 @@ export default function ContactFormSection({
   };
 
   return (
-    <section className={compact ? "py-14" : "py-16 md:py-20"}>
+    <section id="enquiry" className={`site-contact ${compact ? "py-14" : "py-16 md:py-20"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-8 items-stretch">
           <div data-aos="fade-right" className="h-full">

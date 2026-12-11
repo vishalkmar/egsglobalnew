@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { refreshSession } from './http';
 
 // API base URL - swap this when deploying to Render
 const API_BASE = import.meta.env.VITE_API_URL;
@@ -12,27 +13,26 @@ const api = axios.create({
   },
 });
 
-const getAuthToken = () =>
-  localStorage.getItem('authToken') || localStorage.getItem('token');
+// Auth lives in httpOnly cookies only. Every request carries the CSRF header.
+api.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-// Interceptor: Attach token to every request
-api.interceptors.request.use((config) => {
-  const token = getAuthToken();
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// Interceptor: Handle 401 (token expired)
+// On 401: refresh the session once (rotating refresh token), then retry
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/user/login';
+  async (error) => {
+    const config = error.config || {};
+    const url = String(config.url || '');
+    const isAuthCall = /^\/auth\/(user|admin)\/(refresh|login|send-otp|verify-otp|complete-profile|logout)/.test(url);
+    if (error.response?.status === 401 && !config.__retried && !isAuthCall) {
+      config.__retried = true;
+      const scope = /^\/(secureadmin|courier\/admin)/.test(url) ? 'admin' : 'user';
+      if (await refreshSession(scope)) return api(config);
+      if (scope === 'user' && window.location.pathname.startsWith('/user')) {
+        window.location.href = '/user/login';
+      }
+      if (scope === 'admin' && window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/admin/login';
+      }
     }
     return Promise.reject(error);
   }
@@ -41,16 +41,8 @@ api.interceptors.response.use(
 // AUTH ENDPOINTS
 export const authAPI = {
   sendOTP: (email) => api.post('/auth/user/send-otp', { email }),
-  verifyOTP: (email, otp, name, phone) => {
-    const payload = { email, otp };
-    if (name?.trim()) payload.name = name.trim();
-    if (phone?.trim()) payload.phone = phone.trim();
-    return api.post('/auth/user/verify-otp', payload);
-  },
-  completeProfile: (email, name, phone) =>
-    api.post('/auth/user/complete-profile', { email, name, phone }),
-  adminLogin: (email, otp) =>
-    api.post('/auth/admin/verify-otp', { email, otp }),
+  verifyOTP: (email, otp) => api.post('/auth/user/verify-otp', { email, otp }),
+  completeProfile: (name, phone) => api.post('/auth/user/complete-profile', { name, phone }),
 };
 
 // USER DASHBOARD ENDPOINTS
@@ -107,19 +99,6 @@ export const serviceAPI = {
 // CONTACT FORM ENDPOINT
 export const contactAPI = {
   sendMessage: (formData) => api.post('/contact', formData),
-};
-
-// PAYMENTS
-export const paymentsAPI = {
-  initiate: (body) => api.post('/payments/initiate', body),
-  verify: (body) => api.post('/payments/verify', body),
-  history: (params) => api.get('/payments/history', { params }),
-  getOne: (id) => api.get(`/payments/me/${id}`),
-  // admin
-  adminList: (params) => api.get('/payments/admin/all', { params }),
-  adminStats: (params) => api.get('/payments/admin/stats', { params }),
-  adminGet: (id) => api.get(`/payments/admin/${id}`),
-  adminResend: (id) => api.post(`/payments/admin/${id}/resend`),
 };
 
 export const courierAPI = {

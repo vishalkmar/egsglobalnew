@@ -1,3 +1,4 @@
+import ServiceHero from "@/components/ServiceHero";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Link } from "wouter";
@@ -30,17 +31,12 @@ export default function DocumentCourierSupport() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Header />
-      <main className="pt-24">
+      <main className="public-content">
+        <ServiceHero eyebrow="Courier Support" title="Courier your documents with the right checklist before dispatch."
+          description="Planning to courier your documents? Find our office address, the required document guide and all enquiry channels in one place."
+          image="/media/documents.jpg" imageAlt="Preparing documents for dispatch" />
         <section className="px-4 py-10 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-6xl">
-            <div className="rounded-[32px] bg-gradient-to-r from-[#294d6b] to-[#1f3b54] px-8 py-10 text-white shadow-2xl">
-              <div className="text-xs font-semibold uppercase tracking-[0.28em] text-white/70">Courier Support</div>
-              <h1 className="mt-3 text-4xl font-bold">Courier your documents with the right checklist before dispatch.</h1>
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-white/80">
-                Agar aap documents courier se bhejna chahte ho, to yahan office address, required document guide aur enquiry channels sab ek jagah mil jayenge.
-              </p>
-            </div>
-
             <div className="mt-8 grid gap-6 lg:grid-cols-[0.95fr,1.05fr]">
               <div className="space-y-6">
                 <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

@@ -9,12 +9,12 @@ import PccLegalizationApostilleService from '../components/PccLegalisation/PccLe
 export default function PCCLegalization() {
   return (
     <>
-      <Header />
+      <Header /><main className="public-content">
       <PccLegalizationHero/>
       <PccLegalizationApostilleService/>
        <PccDocumentsRequired/>
        <PCCLegalizationAndAppostilleProcedure/>
-      <Footer />
+      </main><Footer />
     </>
   );
 }

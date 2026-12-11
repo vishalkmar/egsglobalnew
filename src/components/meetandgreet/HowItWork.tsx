@@ -3,9 +3,9 @@
 import React, { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { 
-  FileText, 
-  UserCheck, 
+import {
+  FileText,
+  UserCheck,
   FastForward,
   Sparkles,
   CheckCircle,
@@ -66,22 +66,22 @@ export default function HowItWorks() {
   return (
     <section className="py-16 md:py-24 bg-white relative">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="text-center mb-12 md:mb-16" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 bg-white shadow-sm rounded-full px-4 py-1.5 mb-4 border border-gray-100">
             <Sparkles className="w-4 h-4" style={{ color: PRIMARY_COLOR }} />
             <span className="text-sm font-medium" style={{ color: PRIMARY_COLOR }}>Simple Process</span>
           </div>
-          
+
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4" style={{ color: PRIMARY_COLOR }}>
             How It Works
           </h2>
-          
+
           <p className="text-gray-600 text-base md:text-lg max-w-2xl mx-auto">
             Get seamless airport assistance in just 3 simple steps - from booking to arrival
           </p>
-          
+
           <div className="flex justify-center mt-6">
             <div className="w-20 h-1 rounded-full" style={{ backgroundColor: PRIMARY_COLOR }} />
           </div>
@@ -93,11 +93,11 @@ export default function HowItWorks() {
           <div className="hidden lg:block absolute top-24 left-[15%] right-[15%] h-0.5 bg-gray-200">
             <div className="h-full w-0 group-hover:w-full transition-all duration-500" style={{ backgroundColor: PRIMARY_COLOR }} />
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
             {steps.map((step, idx) => {
               const Icon = step.icon;
-              
+
               return (
                 <div
                   key={step.id}
@@ -108,7 +108,7 @@ export default function HowItWorks() {
                   {/* Step Number Circle */}
                   <div className="flex justify-center mb-6">
                     <div className="relative">
-                      <div 
+                      <div
                         className="w-20 h-20 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110"
                         style={{ backgroundColor: PRIMARY_COLOR }}
                       >
@@ -119,17 +119,17 @@ export default function HowItWorks() {
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* Content */}
                   <div className="text-center">
                     <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-[#294d6b] transition-colors">
                       {step.title}
                     </h3>
-                    
+
                     <p className="text-gray-500 text-sm leading-relaxed mb-4">
                       {step.description}
                     </p>
-                    
+
                     {/* Details List */}
                     <div className="bg-gray-50 rounded-xl p-4 text-left">
                       <p className="text-xs font-semibold text-gray-700 mb-2">What's included:</p>
@@ -148,18 +148,18 @@ export default function HowItWorks() {
             })}
           </div>
         </div>
-        
+
         {/* CTA Section */}
         <div className="text-center mt-12 pt-6" data-aos="fade-up">
           <div className="inline-flex items-center gap-3 bg-white shadow-lg rounded-full px-6 py-3 border border-gray-100">
             <span className="text-gray-700">Ready for a smooth airport experience?</span>
-            <button 
+            <a href="/contact"
               className="px-5 py-1.5 rounded-full text-white font-semibold transition-all duration-300 hover:opacity-90 flex items-center gap-2"
               style={{ backgroundColor: PRIMARY_COLOR }}
             >
               Book Now
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         </div>
       </div>

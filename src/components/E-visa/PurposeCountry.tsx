@@ -302,9 +302,9 @@ export default function VisaDocumentRequirements() {
             <Sparkles className="w-4 h-4 text-rose-500" />
             <span className="text-sm font-medium text-rose-500">Visa Guide</span>
           </div>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-800 mb-4">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-800 mb-4">
             Document Requirements
-          </h1>
+          </h2>
           <p className="text-gray-500 text-base md:text-lg max-w-2xl mx-auto">
             Everything you need to know about visa documentation. Select your purpose and country to get started.
           </p>

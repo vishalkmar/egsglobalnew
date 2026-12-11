@@ -15,9 +15,9 @@ const ABOUT_IMAGE_URL =
 export default function AboutUsBanner() {
   return (
     <>
-        <Header/>
+        <Header /><main className="public-content">
        
-     <div className="mt-[80px]">
+     <div className="about-content">
         <AboutHeroEGS/>
         <WhoWeAreSection/>
         <HowWeProcess/>
@@ -25,7 +25,7 @@ export default function AboutUsBanner() {
      </div>
  
 
-    <Footer/>
+    </main><Footer />
     </>
   );
 }

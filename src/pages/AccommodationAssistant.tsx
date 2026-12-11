@@ -10,12 +10,12 @@ import HotelGalleryFullWidth from "@/components/AccomodationAndAssistance/HotelB
 export default function AccommodationAssistant() {
   return (
 <>
-      <Header/>
+      <Header /><main className="public-content">
       <HotelGalleryFullWidth/>
       <AccommodationAssistanceBanner/>
        <AccommodationServices/>
       <HotelGallery/>
-      <Footer/>
+      </main><Footer />
 </>
   );
 }

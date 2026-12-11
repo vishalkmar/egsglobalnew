@@ -67,16 +67,16 @@ export default function CourierSystemAdmin() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 md:grid-cols-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4"><div className="text-3xl font-semibold text-slate-900">{stats.total}</div><div className="mt-1 text-sm text-slate-600">Total Couriers</div></div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4"><div className="text-3xl font-semibold text-slate-900">{stats.pending}</div><div className="mt-1 text-sm text-slate-600">Pending</div></div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4"><div className="text-3xl font-semibold text-slate-900">{stats.inTransit}</div><div className="mt-1 text-sm text-slate-600">In Transit</div></div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4"><div className="text-3xl font-semibold text-slate-900">{stats.delivered}</div><div className="mt-1 text-sm text-slate-600">Delivered</div></div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[360px,1fr]">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[360px,1fr]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="text-lg font-semibold text-slate-900">Add New Courier</div>
           <div className="mt-4 space-y-3">
             {Object.entries(form).map(([key, value]) => (
@@ -131,9 +131,9 @@ export default function CourierSystemAdmin() {
               <div className="text-sm text-slate-500">Search by courier number, phone, email or service name.</div>
             </div>
             <div className="flex gap-2">
-              <div className="flex h-11 items-center gap-2 rounded-2xl border border-slate-200 px-4">
+              <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-slate-200 px-4">
                 <PackageSearch className="h-4 w-4 text-slate-400" />
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search courier..." className="w-56 bg-transparent text-sm outline-none" />
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search courier..." className="w-full min-w-0 bg-transparent text-sm outline-none" />
               </div>
               <button onClick={fetchRows} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-700">
                 <RefreshCcw className="h-4 w-4" />

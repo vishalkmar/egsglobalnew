@@ -51,7 +51,7 @@ export default function HowWeProcess() {
   }, []);
 
   return (
-    <section className="py-16 md:py-24 bg-white relative">
+    <section id="about-process" className="py-16 md:py-24 bg-white relative">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
@@ -137,13 +137,13 @@ export default function HowWeProcess() {
         
         {/* CTA */}
         <div className="text-center mt-12" data-aos="fade-up">
-          <button 
+          <a href="/user/dashboard"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold transition-all duration-300 hover:opacity-90"
             style={{ backgroundColor: PRIMARY_COLOR }}
           >
             Start Your Journey
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </a>
         </div>
       </div>
     </section>

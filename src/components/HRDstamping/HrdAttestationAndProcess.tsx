@@ -51,7 +51,7 @@ export default function HRDAttestationProcess() {
   }, []);
 
   return (
-    <section className="py-16 md:py-20 bg-slate-50">
+    <section id="hrd-process" className="py-16 md:py-20 bg-slate-50">
       <div className="max-w-5xl mx-auto px-4 md:px-6">
         {/* Heading */}
         <div className="mb-10 text-center">
@@ -107,7 +107,7 @@ export default function HRDAttestationProcess() {
                     <div
                       className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 md:p-5"
                       data-aos="fade-up"
-                      data-aos-delay={delay + 90} // ✅ icon ke baad card open feel
+                      data-aos-delay={delay + 90} // card animates in after the icon
                     >
                       <h3 className="text-base md:text-lg font-semibold text-slate-900 mb-1.5">
                         {step.title}

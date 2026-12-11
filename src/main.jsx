@@ -8,3 +8,10 @@ if (rootEl) {
 } else {
   console.error('Root element not found');
 }
+
+// installable app (PWA / Play Store TWA): offline page + faster repeat loads
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+  });
+}

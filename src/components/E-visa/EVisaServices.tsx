@@ -20,42 +20,42 @@ const eVisaServices = [
   {
     title: "Destination Coverage",
     description: "E-Visa support for Oman, Dubai, Qatar, Singapore, Jordan, and Egypt.",
-    imageSrc: "/visa/destinationcovrage.jpeg",
+    imageSrc: "/media/airport.jpg",
     icon: Globe,
     features: ["6+ Countries", "Popular Destinations", "Easy Process"]
   },
   {
     title: "Eligibility Guidance",
     description: "Clear advice on requirements for business, tourism, and family visits.",
-    imageSrc: "/visa/eligibility.jpg",
+    imageSrc: "/media/consultation.jpg",
     icon: FileCheck,
     features: ["Quick Check", "Document List", "Expert Advice"]
   },
   {
     title: "Accurate Application Filing",
     description: "Error-free form submission and document uploads handled by our team.",
-    imageSrc: "/visa/appfiling.jpg",
+    imageSrc: "/media/documents.jpg",
     icon: ClipboardCheck,
     features: ["Zero Errors", "Document Review", "Proper Format"]
   },
   {
     title: "Quick Processing",
     description: "Streamlined handling of e-Visa files to support timely approvals.",
-    imageSrc: "/visa/process.jpg",
+    imageSrc: "/media/translation.jpg",
     icon: Zap,
     features: ["Fast Track", "Priority Handling", "Timely Updates"]
   },
   {
     title: "Secure & Confidential",
     description: "Data privacy, secure handling of documents, and compliance with international standards.",
-    imageSrc: "/visa/secure.jpg",
+    imageSrc: "/media/travel.jpg",
     icon: Shield,
     features: ["Data Protected", "SSL Secure", "Privacy Assured"]
   },
   {
     title: "24/7 Assistance",
     description: "Dedicated support for queries before, during, and after the application process.",
-    imageSrc: "/visa/assistance.jpg",
+    imageSrc: "/media/team.jpg",
     icon: Headphones,
     features: ["24/7 Support", "Quick Response", "Expert Help"]
   }

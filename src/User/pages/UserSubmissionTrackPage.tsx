@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock3,
-  CreditCard,
   FileText,
   Loader2,
   Package,
@@ -55,10 +54,7 @@ const SERVICE_BACK: Record<string, string> = {
   mea: "/user/mea-attestation",
   pcc: "/user/pcc-legalization",
   hrd: "/user/hrd-attestation",
-  evisa: "/user/e-visa",
   translation: "/user/translation",
-  meet_greet: "/user/meet-greet",
-  assistant_appointment: "/user/assistant-appointment",
   dummy_ticket: "/user/dummy-ticket",
   insurance: "/user/insurance",
 };
@@ -209,12 +205,6 @@ export default function UserSubmissionTrackPage({ params }: TrackPageProps) {
           <div className="mt-1 text-xs text-slate-500 break-all">
             ID: {submission?.id || params.id}
           </div>
-          {submission?.payment && (
-            <div className="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-[#294d6b]/10 text-[#294d6b]">
-              <CreditCard className="h-3.5 w-3.5" />
-              Payment: {submission.payment}
-            </div>
-          )}
         </div>
       </div>
 
@@ -254,7 +244,7 @@ export default function UserSubmissionTrackPage({ params }: TrackPageProps) {
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h3 className="text-base font-semibold text-slate-900">Uploaded Documents</h3>
+        <h3 className="text-base font-semibold text-slate-900">Uploaded Files</h3>
         <div className="mt-4 space-y-3">
           {documents.length ? (
             documents.map((doc, index) => (
@@ -264,11 +254,16 @@ export default function UserSubmissionTrackPage({ params }: TrackPageProps) {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <FileText className="h-5 w-5 flex-shrink-0 text-[#294d6b]" />
-                  <div className="truncate text-sm font-medium text-slate-800">
+                  <div className="break-words text-sm font-medium text-slate-800">
                     {doc.originalName || `Document ${index + 1}`}
                   </div>
+                  {((doc as any).kind === "passport" || Number((doc as any).index) >= 1000) && (
+                    <span className="flex-shrink-0 rounded-full bg-[#294d6b]/10 px-2 py-0.5 text-[10px] font-semibold text-[#294d6b]">
+                      Passport
+                    </span>
+                  )}
                 </div>
-                {doc.url ? (
+                {/^https:\/\/res\.cloudinary\.com\//i.test(doc.url || "") ? (
                   <a
                     href={doc.url}
                     target="_blank"

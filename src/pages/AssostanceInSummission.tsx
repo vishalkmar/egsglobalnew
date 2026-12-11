@@ -8,11 +8,11 @@ import EmbassyConsularIntro from "@/components/AssistantAppointSubmissin/Assista
 
 export default function AssistanceinSumission() {
   return (
-      <>       <Header/>
+      <>       <Header /><main className="public-content">
        <AppointmentSubmissionHero/>
        <EmbassyConsularIntro/>
        <KeyConsiderationsSection/>
-       <Footer/>
+       </main><Footer />
       </>
 
   );

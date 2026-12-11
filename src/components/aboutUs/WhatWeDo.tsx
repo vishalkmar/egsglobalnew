@@ -141,7 +141,7 @@ export default function WhatWeDo() {
             <div className="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100">
               <div className="h-64 overflow-hidden">
                 <img
-                  src="https://www.fantasticoindia.com/assets/front/img/visa_assis.jpg"
+                  src="/media/travel.jpg"
                   alt={activeService.title}
                   className="w-full h-full object-cover"
                 />

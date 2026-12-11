@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Loader2, Save, UserRound, Mail, Phone, CalendarClock, ShieldCheck } from "lucide-react";
+import { Loader2, Save, UserRound, Mail, Phone, CalendarClock, ShieldCheck, Trash2 } from "lucide-react";
+import { Link } from "wouter";
 import { profileAPI } from "@/lib/api";
 
 export default function Profile() {
@@ -34,10 +35,6 @@ export default function Profile() {
     try {
       const res = await profileAPI.update({ name, phone });
       setProfile(res.data?.user);
-      try {
-        const stored = JSON.parse(localStorage.getItem("user") || "{}");
-        localStorage.setItem("user", JSON.stringify({ ...stored, ...res.data?.user }));
-      } catch {}
       setSuccess("Profile updated successfully.");
     } catch (err: any) {
       setError(err?.response?.data?.message || "Failed to update profile");
@@ -161,8 +158,21 @@ export default function Profile() {
           <div className="rounded-2xl border border-[#294d6b]/20 bg-[#294d6b]/5 p-5">
             <h3 className="text-sm font-semibold text-[#294d6b] mb-2">Need help?</h3>
             <p className="text-xs text-slate-700">
-              For account or payment related queries, reach out to us via the contact page or email <b>info@evrenglobalsolutions.com</b>.
+              For account related queries, reach out to us via the contact page or email <b>info@evrenglobalsolutions.com</b>.
             </p>
+          </div>
+
+          <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-5">
+            <h3 className="text-sm font-semibold text-rose-700 mb-1 flex items-center gap-2">
+              <Trash2 className="h-4 w-4" /> Delete account
+            </h3>
+            <p className="text-xs text-slate-700 mb-3">Permanently delete your EGS account and personal details.</p>
+            <Link
+              href="/user/delete-account"
+              className="inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+            >
+              Delete my account
+            </Link>
           </div>
         </div>
       </div>

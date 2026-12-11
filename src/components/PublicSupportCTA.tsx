@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, PackageSearch, Send } from "lucide-react";
 
 export default function PublicSupportCTA() {
   return (
-    <section className="relative px-4 py-10 sm:px-6 lg:px-8">
+    <section className="site-support relative px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-[32px] bg-gradient-to-r from-[#294d6b] via-[#31577a] to-[#1f3b54] shadow-2xl">
         <div className="grid min-h-[200px] gap-6 px-8 py-8 md:grid-cols-[1.3fr,0.9fr] md:px-12 md:py-10">
           <div className="flex flex-col justify-center">

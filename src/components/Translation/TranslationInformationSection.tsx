@@ -3,11 +3,11 @@
 import React, { useEffect, useState } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { 
-  FileText, 
-  Award, 
-  Shield, 
-  Clock, 
+import {
+  FileText,
+  Award,
+  Shield,
+  Clock,
   CheckCircle,
   Sparkles,
   Globe,
@@ -34,12 +34,12 @@ const ImmigrationTabs: Record<TabKey, TabContent> = {
     content: (
       <>
         <p className="text-gray-600 text-sm leading-relaxed mb-3">
-          Immigration translation is the translation of documents needed for immigration purposes, 
-          such as birth certificates, marriage certificates, divorce decrees, educational transcripts 
+          Immigration translation is the translation of documents needed for immigration purposes,
+          such as birth certificates, marriage certificates, divorce decrees, educational transcripts
           and employment records. These documents must be accurately translated to support an immigration application.
         </p>
         <p className="text-gray-600 text-sm leading-relaxed">
-          Professional translation services, employing translators fluent in both the source and target 
+          Professional translation services, employing translators fluent in both the source and target
           languages and experienced in translating official documents, typically perform immigration translation.
         </p>
       </>
@@ -65,11 +65,11 @@ const ImmigrationTabs: Record<TabKey, TabContent> = {
     content: (
       <>
         <p className="text-gray-600 text-sm leading-relaxed mb-3">
-          EGS Group understands the unique challenges individuals and businesses face when navigating 
+          EGS Group understands the unique challenges individuals and businesses face when navigating
           immigration processes. That's why we offer translation solutions tailored to each client's specific needs.
         </p>
         <p className="text-gray-600 text-sm leading-relaxed">
-          Our team delivers high-quality, legally compliant translations and collaborates closely with 
+          Our team delivers high-quality, legally compliant translations and collaborates closely with
           clients to strengthen every immigration file.
         </p>
       </>
@@ -84,12 +84,12 @@ const CertificateTabs: Record<TabKey, TabContent> = {
     content: (
       <>
         <p className="text-gray-600 text-sm leading-relaxed mb-3">
-          Certificate translation involves converting an official document from one language to another. 
-          This service is often required when a foreign-language certificate must be presented for a job 
+          Certificate translation involves converting an official document from one language to another.
+          This service is often required when a foreign-language certificate must be presented for a job
           application, immigration process or any legal or official purpose.
         </p>
         <p className="text-gray-600 text-sm leading-relaxed">
-          Professional translation companies like EGS Group perform certificate translation using translators 
+          Professional translation companies like EGS Group perform certificate translation using translators
           proficient in both languages and experienced with official documents.
         </p>
       </>
@@ -115,11 +115,11 @@ const CertificateTabs: Record<TabKey, TabContent> = {
     content: (
       <>
         <p className="text-gray-600 text-sm leading-relaxed mb-3">
-          Certificates are crucial for careers, studies and legal procedures. EGS Group helps bridge 
+          Certificates are crucial for careers, studies and legal procedures. EGS Group helps bridge
           communication gaps when documents are in a different language.
         </p>
         <p className="text-gray-600 text-sm leading-relaxed">
-          Our translators combine linguistic expertise with industry knowledge, focusing on clarity, 
+          Our translators combine linguistic expertise with industry knowledge, focusing on clarity,
           compliance and presentation so documents are accepted confidently.
         </p>
       </>
@@ -127,16 +127,16 @@ const CertificateTabs: Record<TabKey, TabContent> = {
   },
 };
 
-const TabButton: React.FC<{ label: string; active: boolean; onClick: () => void }> = ({ 
-  label, 
-  active, 
-  onClick 
+const TabButton: React.FC<{ label: string; active: boolean; onClick: () => void }> = ({
+  label,
+  active,
+  onClick
 }) => (
   <button
     onClick={onClick}
     className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-      active 
-        ? "text-white shadow-md" 
+      active
+        ? "text-white shadow-md"
         : "text-gray-500 hover:text-gray-700"
     }`}
     style={{ backgroundColor: active ? PRIMARY_COLOR : "transparent" }}
@@ -165,28 +165,28 @@ export default function TranslationInfoSections() {
         backgroundImage: `radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 1px)`,
         backgroundSize: '32px 32px'
       }} />
-      
+
       {/* Decorative Circles */}
       <div className="absolute top-20 right-10 w-64 h-64 rounded-full bg-[#294d6b]/5 blur-3xl" />
       <div className="absolute bottom-20 left-10 w-80 h-80 rounded-full bg-[#1a3650]/5 blur-3xl" />
-      
+
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="text-center mb-12" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 shadow-sm border border-[#294d6b]/10">
             <Languages className="w-4 h-4" style={{ color: PRIMARY_COLOR }} />
             <span className="text-sm font-medium" style={{ color: PRIMARY_COLOR }}>Translation Services</span>
           </div>
-          
+
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4" style={{ color: PRIMARY_COLOR }}>
             Professional Translation Services
           </h2>
-          
+
           <p className="text-gray-600 text-base max-w-2xl mx-auto">
             Accurate, certified translations for immigration and official documents, accepted by embassies worldwide
           </p>
-          
+
           <div className="flex justify-center mt-5">
             <div className="w-20 h-1 rounded-full" style={{ backgroundColor: PRIMARY_COLOR }} />
           </div>
@@ -202,7 +202,7 @@ export default function TranslationInfoSections() {
               Immigration Translation Services
             </h3>
           </div>
-          
+
           {/* Card */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
             {/* Tabs */}
@@ -211,13 +211,13 @@ export default function TranslationInfoSections() {
               <TabButton label="Benefits" active={immigrationTab === "benefits"} onClick={() => setImmigrationTab("benefits")} />
               <TabButton label="Why Us?" active={immigrationTab === "why"} onClick={() => setImmigrationTab("why")} />
             </div>
-            
+
             {/* Content */}
             <div className="p-6">
               <h4 className="text-xl font-bold text-gray-800 mb-4">
                 {ImmigrationTabs[immigrationTab].heading}
               </h4>
-              
+
               {/* Features Tags */}
               <div className="flex flex-wrap gap-2 mb-4">
                 {ImmigrationTabs[immigrationTab].features?.map((feature, i) => (
@@ -226,15 +226,15 @@ export default function TranslationInfoSections() {
                   </span>
                 ))}
               </div>
-              
+
               <div className="text-gray-600 text-sm leading-relaxed">
                 {ImmigrationTabs[immigrationTab].content}
               </div>
-              
-              <button className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
+
+              <a href="/contact"  className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
                 Learn More
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -249,7 +249,7 @@ export default function TranslationInfoSections() {
               Certificate Translation Services
             </h3>
           </div>
-          
+
           {/* Card */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
             {/* Tabs */}
@@ -258,13 +258,13 @@ export default function TranslationInfoSections() {
               <TabButton label="Benefits" active={certificateTab === "benefits"} onClick={() => setCertificateTab("benefits")} />
               <TabButton label="Why Us?" active={certificateTab === "why"} onClick={() => setCertificateTab("why")} />
             </div>
-            
+
             {/* Content */}
             <div className="p-6">
               <h4 className="text-xl font-bold text-gray-800 mb-4">
                 {CertificateTabs[certificateTab].heading}
               </h4>
-              
+
               {/* Features Tags */}
               <div className="flex flex-wrap gap-2 mb-4">
                 {CertificateTabs[certificateTab].features?.map((feature, i) => (
@@ -273,15 +273,15 @@ export default function TranslationInfoSections() {
                   </span>
                 ))}
               </div>
-              
+
               <div className="text-gray-600 text-sm leading-relaxed">
                 {CertificateTabs[certificateTab].content}
               </div>
-              
-              <button className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
+
+              <a href="/contact"  className="mt-5 inline-flex items-center gap-2 text-sm font-medium transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
                 Learn More
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
             </div>
           </div>
         </div>

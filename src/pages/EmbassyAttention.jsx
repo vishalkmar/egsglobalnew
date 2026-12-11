@@ -19,7 +19,7 @@ export default function EmbassyAttention() {
 
   return (
     <>
-      <Header />
+      <Header /><main className="public-content">
       <MeaAttestationHero />
 
       {/* MEA Information Section */}
@@ -59,7 +59,7 @@ export default function EmbassyAttention() {
 
       <MeaDocumentsSection />
       <MeaAttestationProcedureFlow />
-      <Footer />
+      </main><Footer />
     </>
   );
 }

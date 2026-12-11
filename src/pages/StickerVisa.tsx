@@ -9,7 +9,7 @@ export default function StickerVisa() {
   return (
       <>
 
-        <Header/>
+        <Header /><main className="public-content">
         <StickerVisaBanner/>
        
               <StickerVisaDestinations />
@@ -17,7 +17,7 @@ export default function StickerVisa() {
            
            
         
-        <Footer/>
+        </main><Footer />
        
       </>
   );

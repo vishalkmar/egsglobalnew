@@ -12,7 +12,7 @@ export default function CourierStatusPage() {
 
   const handleTrack = async () => {
     if (!courierNumber.trim()) {
-      setError("Courier number enter karein.");
+      setError("Please enter a courier number.");
       return;
     }
 
@@ -22,9 +22,9 @@ export default function CourierStatusPage() {
     try {
       const res = await courierAPI.track(courierNumber.trim());
       setData(res.data?.item || null);
-      if (!res.data?.item) setError("Courier details nahi mili.");
+      if (!res.data?.item) setError("No courier details found.");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Tracking details nahi mili.");
+      setError(err?.response?.data?.message || "No tracking details found.");
     } finally {
       setLoading(false);
     }
@@ -35,7 +35,7 @@ export default function CourierStatusPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       <Header />
-      <main className="pt-24">
+      <main className="public-content courier-tracking">
         <section className="px-4 py-10 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-5xl">
             <div className="rounded-[32px] bg-white shadow-xl border border-slate-200 overflow-hidden">
@@ -43,28 +43,28 @@ export default function CourierStatusPage() {
                 <div className="text-xs font-semibold uppercase tracking-[0.28em] text-white/70">Courier Tracking</div>
                 <h1 className="mt-3 text-4xl font-bold">Track your courier with a full movement timeline.</h1>
                 <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80">
-                  Courier number daaliye aur website par hi latest status, amount aur movement line-wise dekh lijiye.
+                  Enter your courier number to see the latest status, amount and movement history right here.
                 </p>
               </div>
 
               <div className="px-6 py-8 sm:px-8">
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="flex h-12 flex-1 items-center gap-3 rounded-2xl border border-slate-200 px-4">
+                <form onSubmit={(event) => { event.preventDefault(); if (!loading) handleTrack(); }} className="flex flex-col gap-3 sm:flex-row">
+                  <div className="flex h-12 shrink-0 sm:flex-1 items-center gap-3 rounded-lg border border-slate-200 px-4">
                     <PackageSearch className="h-4 w-4 text-slate-400" />
                     <input
                       value={courierNumber}
                       onChange={(e) => setCourierNumber(e.target.value)}
-                      placeholder="Enter courier number"
+                      placeholder="Enter courier number" aria-label="Courier number"
                       className="w-full bg-transparent text-sm outline-none"
                     />
                   </div>
-                  <button onClick={handleTrack} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#294d6b] px-5 text-sm font-semibold text-white">
+                  <button type="submit" disabled={loading} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#294d6b] px-5 text-sm font-semibold text-white">
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                     Track Now
                   </button>
-                </div>
+                </form>
 
-                {error ? <div className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div> : null}
+                {error ? <div role="alert" className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div> : null}
 
                 {data ? (
                   <div className="mt-8 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
@@ -106,7 +106,7 @@ export default function CourierStatusPage() {
                           </div>
                         )) : (
                           <div className="rounded-2xl border border-dashed border-slate-200 p-5 text-sm text-slate-500">
-                            Tracking timeline abhi available nahi hai.
+                            Tracking timeline is not available yet.
                           </div>
                         )}
                       </div>

@@ -11,12 +11,12 @@ export default function TranslationLanguages(){
 
      return(<>
 
-                <Header/>
+                <Header /><main className="public-content">
                 <TranslationBannerCarousel/>
                  <TranslationService/>
                  < TranslationInfoSections/>
                  < SmartTranslationSplitter />
-                <Footer/>
+                </main><Footer />
  
      </>)
 }

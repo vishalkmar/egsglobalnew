@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { 
-  Sparkles, 
-  Clock, 
-  Calendar, 
+import {
+  Sparkles,
+  Clock,
+  Calendar,
   MapPin,
   ChevronRight,
   Globe,
@@ -135,10 +135,10 @@ function MoreCountriesCard() {
           <span className="text-xs px-3 py-1 rounded-full bg-white/10 text-white/80">Business Visa</span>
           <span className="text-xs px-3 py-1 rounded-full bg-white/10 text-white/80">E-Visa</span>
         </div>
-        <button className="inline-flex items-center gap-2 text-sm font-medium text-white bg-white/20 hover:bg-white/30 px-5 py-2 rounded-full transition-all duration-300">
+        <a href="/contact"  className="inline-flex items-center gap-2 text-sm font-medium text-white bg-white/20 hover:bg-white/30 px-5 py-2 rounded-full transition-all duration-300">
           Contact Us
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </a>
       </div>
     </div>
   );
@@ -160,34 +160,34 @@ export default function PopularDestinations() {
   const handleLoadMore = () => setVisibleCount(DESTINATIONS.length);
 
   return (
-    <section className="py-16 md:py-24 bg-[#f5f6f8] relative">
+    <section id="evisa-countries" className="py-16 md:py-24 bg-[#f5f6f8] relative">
       {/* Subtle Dots Pattern */}
       <div className="absolute inset-0 opacity-30" style={{
         backgroundImage: `radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 1px)`,
         backgroundSize: '32px 32px'
       }} />
-      
+
       {/* Decorative Circles */}
       <div className="absolute top-20 right-10 w-64 h-64 rounded-full bg-[#294d6b]/5 blur-3xl" />
       <div className="absolute bottom-20 left-10 w-80 h-80 rounded-full bg-[#1a3650]/5 blur-3xl" />
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="text-center mb-12 md:mb-16" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 shadow-sm border border-[#294d6b]/10">
             <Sparkles className="w-4 h-4" style={{ color: PRIMARY_COLOR }} />
             <span className="text-sm font-medium" style={{ color: PRIMARY_COLOR }}>Handpicked for you</span>
           </div>
-          
+
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4" style={{ color: PRIMARY_COLOR }}>
             Popular Visa Destinations
           </h2>
-          
+
           <p className="text-gray-600 text-base md:text-lg max-w-2xl mx-auto">
             Browse top countries travellers are applying for right now.
           </p>
-          
+
           <div className="flex justify-center mt-6">
             <div className="w-20 h-1 rounded-full" style={{ backgroundColor: PRIMARY_COLOR }} />
           </div>
@@ -216,7 +216,7 @@ export default function PopularDestinations() {
                   </span>
                 )}
               </div>
-              
+
               {/* Content */}
               <div className="p-5">
                 <div className="flex items-center justify-between mb-3">
@@ -232,7 +232,7 @@ export default function PopularDestinations() {
                     </span>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-3">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-gray-400" />
@@ -249,21 +249,21 @@ export default function PopularDestinations() {
                     </div>
                   </div>
                 </div>
-                
-                <button className="mt-4 w-full py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-1" style={{ backgroundColor: `${PRIMARY_COLOR}10`, color: PRIMARY_COLOR }}>
+
+                <a href="/contact"  className="mt-4 w-full py-2 rounded-lg text-sm font-medium transition-all duration-300 flex items-center justify-center gap-1" style={{ backgroundColor: `${PRIMARY_COLOR}10`, color: PRIMARY_COLOR }}>
                   Apply Now
                   <ChevronRight className="w-4 h-4" />
-                </button>
+                </a>
               </div>
             </div>
           ))}
-          
+
           {/* More Countries Card */}
           <div className="hidden lg:block">
             <MoreCountriesCard />
           </div>
         </div>
-        
+
         {/* Load More */}
         {visibleCount < DESTINATIONS.length && (
           <div className="flex justify-center mt-10" data-aos="fade-up">

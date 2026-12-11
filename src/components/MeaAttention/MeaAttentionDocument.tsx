@@ -3,11 +3,11 @@
 import React, { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { 
-  GraduationCap, 
-  Heart, 
-  Briefcase, 
-  FileCheck, 
+import {
+  GraduationCap,
+  Heart,
+  Briefcase,
+  FileCheck,
   Sparkles,
   ChevronRight,
   CheckCircle,
@@ -71,23 +71,23 @@ export default function MeaDocumentsSection() {
   return (
     <section className="py-16 md:py-24 bg-[#f5f6f8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="text-center mb-12" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-1.5 mb-4 shadow-sm border border-gray-100">
             <Sparkles className="w-4 h-4" style={{ color: PRIMARY_COLOR }} />
             <span className="text-sm font-medium" style={{ color: PRIMARY_COLOR }}>Document Checklist</span>
           </div>
-          
+
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4" style={{ color: PRIMARY_COLOR }}>
             Documents Required For MEA Attestation
           </h2>
-          
+
           <p className="text-gray-600 text-base max-w-2xl mx-auto">
-            The documents required for MEA attestation are broadly classified into educational, 
+            The documents required for MEA attestation are broadly classified into educational,
             personal and commercial categories.
           </p>
-          
+
           <div className="flex justify-center mt-6">
             <div className="w-20 h-1 rounded-full" style={{ backgroundColor: PRIMARY_COLOR }} />
           </div>
@@ -120,7 +120,7 @@ export default function MeaDocumentsSection() {
         <div className="grid md:grid-cols-3 gap-6">
           {categories.map((category, index) => {
             const Icon = category.icon;
-            
+
             return (
               <div
                 key={category.title}
@@ -140,7 +140,7 @@ export default function MeaDocumentsSection() {
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Card Body */}
                 <div className="p-5">
                   <div className="space-y-2">
@@ -152,19 +152,19 @@ export default function MeaDocumentsSection() {
                     ))}
                   </div>
                 </div>
-                
+
                 {/* Card Footer */}
                 <div className="px-5 pb-5">
-                  {/* <button className="w-full py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1" style={{ backgroundColor: `${PRIMARY_COLOR}10`, color: PRIMARY_COLOR }}>
+                  {/* <a href="/contact"  className="w-full py-2 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1" style={{ backgroundColor: `${PRIMARY_COLOR}10`, color: PRIMARY_COLOR }}>
                     View Details
                     <ChevronRight className="w-4 h-4" />
-                  </button> */}
+                  </a> */}
                 </div>
               </div>
             );
           })}
         </div>
-        
+
         {/* Info Note */}
         <div className="mt-10 p-4 bg-white rounded-lg shadow-sm border border-gray-100 text-center" data-aos="fade-up">
           <p className="text-xs text-gray-500">

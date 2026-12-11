@@ -3,10 +3,10 @@
 import React, { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import { 
-  Shield, 
-  CheckCircle, 
-  AlertCircle, 
+import {
+  Shield,
+  CheckCircle,
+  AlertCircle,
   Globe,
   Users,
   FileText,
@@ -85,34 +85,34 @@ export default function KeyConsiderationsSection() {
   ];
 
   return (
-    <section className="py-16 md:py-24 bg-[#f5f6f8] relative">
+    <section id="appointment-process" className="py-16 md:py-24 bg-[#f5f6f8] relative">
       {/* Subtle Dots Pattern */}
       <div className="absolute inset-0 opacity-30" style={{
         backgroundImage: `radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 1px)`,
         backgroundSize: '32px 32px'
       }} />
-      
+
       {/* Decorative Circles */}
       <div className="absolute top-20 right-10 w-64 h-64 rounded-full bg-[#294d6b]/5 blur-3xl" />
       <div className="absolute bottom-20 left-10 w-80 h-80 rounded-full bg-[#1a3650]/5 blur-3xl" />
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Header */}
         <div className="text-center mb-12 md:mb-16" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 shadow-sm border border-[#294d6b]/10">
             <Shield className="w-4 h-4" style={{ color: PRIMARY_COLOR }} />
             <span className="text-sm font-medium" style={{ color: PRIMARY_COLOR }}>Important Guidelines</span>
           </div>
-          
+
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4" style={{ color: PRIMARY_COLOR }}>
             Country-wise Guidelines
           </h2>
-          
+
           <p className="text-gray-600 text-base md:text-lg max-w-2xl mx-auto">
             Review the important points below before booking an appointment for Indian, Bangladeshi, or Nepalese applicants residing in India.
           </p>
-          
+
           <div className="flex justify-center mt-6">
             <div className="w-20 h-1 rounded-full" style={{ backgroundColor: PRIMARY_COLOR }} />
           </div>
@@ -129,7 +129,7 @@ export default function KeyConsiderationsSection() {
             >
               {/* Top Gradient Bar */}
               <div className={`h-2 w-full bg-gradient-to-r ${card.borderColor}`} />
-              
+
               {/* Header */}
               <div className="p-6 pb-4">
                 <div className="flex items-center gap-4 mb-2">
@@ -152,7 +152,7 @@ export default function KeyConsiderationsSection() {
                   </div>
                 </div>
               </div>
-              
+
               {/* Content */}
               <div className="px-6 pb-6">
                 <div className="space-y-2.5">
@@ -170,18 +170,18 @@ export default function KeyConsiderationsSection() {
                   ))}
                 </div>
               </div>
-              
+
               {/* Footer */}
               <div className="px-6 pb-6 pt-2 border-t border-gray-100 mt-2">
-                <button className="flex items-center gap-1 text-xs font-medium transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
+                <a href="/contact"  className="flex items-center gap-1 text-xs font-medium transition-all duration-300 hover:gap-2" style={{ color: PRIMARY_COLOR }}>
                   View Details
                   <ArrowRight className="w-3 h-3" />
-                </button>
+                </a>
               </div>
             </div>
           ))}
         </div>
-        
+
         {/* Note */}
         <div className="mt-8 text-center" data-aos="fade-up">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full shadow-sm border border-gray-100">

@@ -33,7 +33,7 @@ export default function DummyTicketHero() {
   return (
     <>
       {/* Hero Section - Unique Split Design */}
-      <section className="relative overflow-hidden pt-24 md:pt-28">
+      <section className="legacy-hero insurance-hero relative overflow-hidden">
         {/* Background Gradient - Unique */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#f0f4f8] via-white to-[#e8edf2]" />
         
@@ -51,10 +51,10 @@ export default function DummyTicketHero() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
           
           {/* Tab Switcher - Unique Feature */}
-          <div className="flex justify-center mb-12" data-aos="fade-up">
-            <div className="bg-white rounded-full p-1 shadow-md border border-gray-100">
+          <div className="flex justify-center mb-8" data-aos="fade-up">
+            <div className="insurance-switch bg-white rounded-full p-1 border border-gray-200">
               <button
-                onClick={() => setActiveTab("insurance")}
+                aria-pressed={activeTab === "insurance"} onClick={() => setActiveTab("insurance")}
                 className={`px-6 md:px-8 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                   activeTab === "insurance"
                     ? "text-white shadow-md"
@@ -66,7 +66,7 @@ export default function DummyTicketHero() {
                 Travel Insurance
               </button>
               <button
-                onClick={() => setActiveTab("ticket")}
+                aria-pressed={activeTab === "ticket"} onClick={() => setActiveTab("ticket")}
                 className={`px-6 md:px-8 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                   activeTab === "ticket"
                     ? "text-white shadow-md"
@@ -118,12 +118,12 @@ export default function DummyTicketHero() {
                     ))}
                   </div>
                   
-                  <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold hover:opacity-90 transition-all duration-300 shadow-md hover:shadow-lg">
-                    <span style={{ backgroundColor: PRIMARY_COLOR }} className="px-6 py-3 rounded-full">
+                  <a href={activeTab === "insurance" ? "/user/insurance" : "/user/dummy-ticket"} className="inline-flex items-center text-white font-semibold">
+                    <span style={{ backgroundColor: PRIMARY_COLOR }} className="px-6 py-3 rounded-lg">
                       Get Insurance Quote
                       <ArrowRight className="w-4 h-4 inline ml-2" />
                     </span>
-                  </button>
+                  </a>
                 </>
               ) : (
                 <>
@@ -159,12 +159,12 @@ export default function DummyTicketHero() {
                     ))}
                   </div>
                   
-                  <button className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold hover:opacity-90 transition-all duration-300 shadow-md hover:shadow-lg">
-                    <span style={{ backgroundColor: PRIMARY_COLOR }} className="px-6 py-3 rounded-full">
+                  <a href={activeTab === "insurance" ? "/user/insurance" : "/user/dummy-ticket"} className="inline-flex items-center text-white font-semibold">
+                    <span style={{ backgroundColor: PRIMARY_COLOR }} className="px-6 py-3 rounded-lg">
                       Book Dummy Ticket
                       <ArrowRight className="w-4 h-4 inline ml-2" />
                     </span>
-                  </button>
+                  </a>
                 </>
               )}
             </div>

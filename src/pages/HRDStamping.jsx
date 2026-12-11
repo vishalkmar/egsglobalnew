@@ -12,13 +12,13 @@ export default function HrdStamping(){
       
      return (<>
 
-          <Header/>
+          <Header /><main className="public-content">
 
           <HRDAttestationBanner/>
           <HRDStampingServices/>
           <HRDAttestationProcess/>
           <HrdGuidance/>
-          <Footer/>
+          </main><Footer />
 
      </>)
 }

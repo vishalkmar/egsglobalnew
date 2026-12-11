@@ -1,0 +1,50 @@
+# EGS Group frontend (cPanel / Apache) - SPA routing + security headers
+Options -Indexes
+AddType application/manifest+json .webmanifest
+AddType application/json .json
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Never serve dotfiles (.env, .git ...), source maps, backups or package files
+  RewriteRule "^\.well-known/" - [L]
+  RewriteRule (^|/)\. - [F,L]
+  RewriteRule \.(map|env|log|bak|sql|ini|lock|ts|tsx)$ - [F,L,NC]
+  RewriteRule ^(package(-lock)?\.json|composer\.(json|lock)|vite\.config\..*)$ - [F,L,NC]
+
+  # SPA fallback
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://images.pexels.com https://flagcdn.com https://encrypted-tbn0.gstatic.com https://www.fantasticoindia.com; connect-src 'self' https://backend.evrenglobalsolutions.com https://api.cloudinary.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+
+  # HTML is never cached (so security fixes reach users at once); hashed assets are
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(js|css|woff2?|png|jpe?g|webp|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # app files must update at once (service worker, manifest, Android app link)
+  <FilesMatch "^(sw\.js|manifest\.webmanifest|assetlinks\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^sw\.js$">
+    Header set Service-Worker-Allowed "/"
+  </FilesMatch>
+</IfModule>

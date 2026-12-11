@@ -103,7 +103,7 @@ export default function PccLegalizationApostilleFlow() {
   }, []);
 
   return (
-    <section className="py-16 md:py-24 bg-[#f5f6f8] relative">
+    <section id="pcc-process" className="py-16 md:py-24 bg-[#f5f6f8] relative">
       {/* Subtle Dots Pattern */}
       <div className="absolute inset-0 opacity-30" style={{
         backgroundImage: `radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 1px)`,

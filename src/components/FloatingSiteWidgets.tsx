@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getCurrentUser } from "@/lib/http";
 import { useLocation } from "wouter";
 import {
   ArrowUp,
@@ -33,10 +34,8 @@ export default function FloatingSiteWidgets() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const handleBookOnline = () => {
-    const isLoggedIn =
-      typeof window !== "undefined" &&
-      Boolean(localStorage.getItem("authToken") || localStorage.getItem("token"));
+  const handleBookOnline = async () => {
+    const isLoggedIn = Boolean(await getCurrentUser());
     if (isLoggedIn) {
       window.location.href = "/user/dashboard";
       return;
@@ -55,10 +54,10 @@ export default function FloatingSiteWidgets() {
           href={`https://wa.me/${WHATSAPP_NUMBER}`}
           target="_blank"
           rel="noreferrer"
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl transition hover:-translate-y-0.5"
+          className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-xl transition hover:-translate-y-0.5"
           aria-label="WhatsApp us"
         >
-          <MessageCircle className="h-6 w-6" />
+          <MessageCircle className="h-5 w-5" />
         </a>
 
         <div className="relative">
@@ -66,7 +65,7 @@ export default function FloatingSiteWidgets() {
             type="button"
             onMouseEnter={() => setMenuOpen(true)}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-[#294d6b] text-white shadow-xl transition hover:-translate-y-0.5"
+            className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-[#294d6b] text-white shadow-xl transition hover:-translate-y-0.5"
             aria-label="Quick support actions"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <PackageSearch className="h-5 w-5" />}

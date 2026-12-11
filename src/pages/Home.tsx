@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 pt-16 md:pt-20">
+      <main className="flex-1">
         <HeroCarousel />
         <WhyChooseUs />
         <CountriesSection />
@@ -18,7 +18,7 @@ export default function Home() {
         <ContactFormSection
           compact
           title="Let us plan the right service for you"
-          description="Home page se hi direct enquiry bhej do. Visa, attestation, insurance ya document courier support ke liye team aapse jaldi connect karegi."
+          description="Send us an enquiry right from here. For visa, attestation, insurance or document courier support, our team will get in touch with you shortly."
         />
       </main>
       <Footer />

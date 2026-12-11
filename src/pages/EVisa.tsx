@@ -10,7 +10,7 @@ import VisaPurpose from '../components/E-visa/PurposeCountry'
 export default function EVisa() {
   return (
      <>
-        <Header/>
+        <Header /><main className="public-content">
        
         <VisaBannerCarousel/>
        <EVisaCountries/>
@@ -18,7 +18,7 @@ export default function EVisa() {
         <VisaProcess/>
           <EVisaServices/>
           <VisaPurpose/>
-       <Footer/>
+       </main><Footer />
      </>
   );
 }

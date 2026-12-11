@@ -1,3 +1,4 @@
+import BrandLogo from "./BrandLogo";
 import { Link } from "wouter";
 import { Mail, Phone, MapPin, Facebook, Twitter, Instagram, Linkedin, Send, ChevronRight } from "lucide-react";
 import { useState } from "react";
@@ -36,7 +37,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative text-white" style={{ backgroundColor: PRIMARY_COLOR }}>
+    <footer className="site-footer relative text-white" style={{ backgroundColor: PRIMARY_COLOR }}>
       <div className="bg-[#f5f6f8]">
         <PublicSupportCTA />
       </div>
@@ -45,13 +46,11 @@ export default function Footer() {
       
       {/* Main Footer Content */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+        <div className="site-footer-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           
           {/* Column 1: Company Info & Logo */}
           <div className="space-y-4">
-            <div className="bg-white/10 backdrop-blur-sm text-white px-4 py-2 rounded-lg font-bold text-xl inline-block border border-white/20">
-              EGS Group
-            </div>
+            <Link href="/" aria-label="EGS Group home"><BrandLogo /></Link>
             <p className="text-sm text-white/80 leading-relaxed">
               Your trusted partner for visa and immigration services. We provide comprehensive solutions for travelers worldwide, ensuring smooth and hassle-free visa processing with expert guidance at every step.
             </p>
@@ -146,12 +145,13 @@ export default function Footer() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Your email address"
-                  className="flex-1 px-3 py-2 text-sm rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-white/40 transition-all"
+                  placeholder="Your email address" aria-label="Email address for updates"
+                  className="min-w-0 flex-1 px-3 py-2 text-sm rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-white/40 transition-all"
                   required
                 />
                 <button
                   type="submit"
+                  aria-label="Subscribe to updates"
                   className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-all duration-200 group"
                 >
                   <Send className="w-4 h-4 text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -169,25 +169,25 @@ export default function Footer() {
               <p className="text-sm text-white/70 mb-3">Follow us on</p>
               <div className="flex gap-3">
                 <a
-                  href="#"
+                  href="#" aria-label="Facebook"
                   className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all duration-200 group hover:scale-110"
                 >
                   <Facebook className="w-4 h-4 text-white/80 group-hover:text-white transition-colors" />
                 </a>
                 <a
-                  href="#"
+                  href="#" aria-label="Twitter"
                   className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all duration-200 group hover:scale-110"
                 >
                   <Twitter className="w-4 h-4 text-white/80 group-hover:text-white transition-colors" />
                 </a>
                 <a
-                  href="#"
+                  href="#" aria-label="Instagram"
                   className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all duration-200 group hover:scale-110"
                 >
                   <Instagram className="w-4 h-4 text-white/80 group-hover:text-white transition-colors" />
                 </a>
                 <a
-                  href="#"
+                  href="#" aria-label="Linkedin"
                   className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all duration-200 group hover:scale-110"
                 >
                   <Linkedin className="w-4 h-4 text-white/80 group-hover:text-white transition-colors" />
@@ -203,8 +203,9 @@ export default function Footer() {
             <p className="text-sm text-white/60">
               © {new Date().getFullYear()} EGS Group. All rights reserved.
             </p>
-            <div className="flex gap-6 text-sm text-white/60">
-              <span className="hover:text-white transition-colors cursor-pointer">Privacy Policy</span>
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/60">
+              <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
+              <Link href="/delete-account" className="hover:text-white transition-colors">Delete Account</Link>
               <span className="hover:text-white transition-colors cursor-pointer">Terms & Conditions</span>
               <span className="hover:text-white transition-colors cursor-pointer">Refund Policy</span>
             </div>

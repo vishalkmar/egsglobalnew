@@ -24,17 +24,17 @@ export default function WhoWeAre() {
         backgroundImage: `radial-gradient(circle at 1px 1px, #cbd5e1 1px, transparent 1px)`,
         backgroundSize: '32px 32px'
       }} />
-      
+
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-          
+
           {/* Left Side - Image */}
           <div data-aos="fade-right">
             <div className="relative">
               <div className="rounded-2xl overflow-hidden shadow-xl">
                 <img
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPbSG3CQwufIDy95d5VFRqfutyILa49PFefQ&s"
-                  alt="EGS Group Team"
+                  src="/media/consultation.jpg"
+                  alt="Consultation with documentation professionals"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -52,29 +52,29 @@ export default function WhoWeAre() {
               </div>
             </div>
           </div>
-          
+
           {/* Right Side - Content */}
           <div data-aos="fade-left">
             <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 shadow-sm border border-[#294d6b]/10">
               <Shield className="w-4 h-4" style={{ color: PRIMARY_COLOR }} />
               <span className="text-sm font-medium" style={{ color: PRIMARY_COLOR }}>Who We Are</span>
             </div>
-            
+
             <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: PRIMARY_COLOR }}>
               Redefining Global Travel & Documentation Services
             </h2>
-            
+
             <p className="text-gray-600 leading-relaxed mb-4">
-              At EGS Group, we go beyond being just a service provider—we are your trusted partner 
-              in simplifying global travel and documentation requirements. Based in the heart of Delhi, 
+              At EGS Group, we go beyond being just a service provider—we are your trusted partner
+              in simplifying global travel and documentation requirements. Based in the heart of Delhi,
               we specialize in crafting high-quality, exam-accurate solutions for travelers worldwide.
             </p>
-            
+
             <p className="text-gray-600 leading-relaxed mb-6">
-              With years of expertise, a dedicated team of professionals, and a client-first approach, 
+              With years of expertise, a dedicated team of professionals, and a client-first approach,
               we ensure every service is delivered with accuracy, transparency, and efficiency.
             </p>
-            
+
             {/* Stats */}
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div className="flex items-center gap-3">
@@ -94,13 +94,13 @@ export default function WhoWeAre() {
                 <span className="text-gray-700 text-sm">Best Price Guarantee</span>
               </div>
             </div>
-            
-            <button 
+
+            <a href="#about-process"
               className="px-6 py-2.5 rounded-full text-white font-semibold transition-all duration-300 hover:opacity-90"
               style={{ backgroundColor: PRIMARY_COLOR }}
             >
               Learn More About Us
-            </button>
+            </a>
           </div>
         </div>
       </div>

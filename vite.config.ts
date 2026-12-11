@@ -34,6 +34,7 @@ export default defineConfig(async () => ({
     outDir: path.resolve(__dirname, "dist"),
     emptyOutDir: true,
     chunkSizeWarningLimit: 1000,
+    sourcemap: false, // never ship source maps (source code stays private)
 
     rollupOptions: {
       output: {

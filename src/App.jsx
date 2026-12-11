@@ -1,4 +1,6 @@
-import { Switch, Route, Redirect } from "wouter";
+import PublicSiteFrame from "./components/PublicSiteFrame";
+import { Switch, Route, Redirect, useLocation } from "wouter";
+import { IS_APP } from "./lib/appMode";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -28,11 +30,8 @@ import MEAAttestationAdmin from "./AdminDashboard/Pages/MEAAttestation";
 import PCCLegalizationAdmin from "./AdminDashboard/Pages/PCCLegalization";
 import TranslationAdmin from "./AdminDashboard/Pages/Translation";
 import StickerVisaAdmin from "./AdminDashboard/Pages/StickerVisa";
-import EVisaAdmin from "./AdminDashboard/Pages/EVisa";
-import AssistantAppointmentAdmin from "./AdminDashboard/Pages/AssistantAppointment";
 import DummyTicketAdmin from "./AdminDashboard/Pages/DummyTicket";
 import InsuranceAdmin from "./AdminDashboard/Pages/Insurance";
-import MeetGreetAdmin from "./AdminDashboard/Pages/MeetGreet";
 import HrdAttestationAdmin from "./AdminDashboard/Pages/HrdAttestation";
 import AdminLogin from './AdminDashboard/Pages/AdminLogin'
 
@@ -45,29 +44,28 @@ import AdminLogin from './AdminDashboard/Pages/AdminLogin'
 
 import UserDashboardLayout from './User/UserDashboardLayout';
 import UserLoginPage from './User/pages/UserLoginPage'
-import UserDashboard from './User/pages/UserDashboard'
 import UserServicePage from './User/pages/UserServicePage';
 import UserSubmissionTrackPage from './User/pages/UserSubmissionTrackPage';
-import TransactionHistory from './User/pages/TransactionHistory';
-import PaymentSuccess from './User/pages/PaymentSuccess';
-import PaymentFailure from './User/pages/PaymentFailure';
+import UserApplications from './User/pages/UserApplications';
 import Profile from './User/pages/Profile';
-import AdminPayments from './AdminDashboard/Pages/Payments';
 import MeaAttestationForm from './forms/MeaAttestationForm';
 import PccLegalizationForm from './forms/PccLegalizationForm';
 import HrdAttestationForm from './forms/HrdAttestationForm';
-import EVisaForm from './forms/EVisaForm';
 import TranslationForm from './forms/TranslationForm';
-import MeetGreetForm from './forms/MeetGreetForm';
-import AssistanceAppointmentForm from './forms/AssistanceAppointmentForm';
 import DummyTicketForm from './forms/DummyTicketForm';
 import InsuranceForm from './forms/InsuranceForm';
 import FloatingSiteWidgets from './components/FloatingSiteWidgets';
 import CourierSystemAdmin from './AdminDashboard/Pages/CourierSystem';
+import AdminSecurity from './AdminDashboard/Pages/Security';
 import DocumentCourierSupport from './pages/DocumentCourierSupport';
 import CourierStatusPage from './pages/CourierStatusPage';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import DeleteAccount, { DeleteAccountPanel } from './pages/DeleteAccount';
 
 function Router() {
+  const [location] = useLocation();
+  // the installed app is for customers only: no admin pages inside it
+  if (IS_APP && /^\/admin(\/|$)/i.test(location)) return <Redirect to="/" />;
   return (
     <Switch>
       <Route path="/" component={Home} />
@@ -78,10 +76,9 @@ function Router() {
       </Route>
       <Route path="/user/login" component={UserLoginPage} />
 
+      {/* Portal home shows services; each service route opens its application dialog */}
       <Route path="/user/dashboard">
-        <UserDashboardLayout>
-          <UserDashboard />
-        </UserDashboardLayout>
+        <UserDashboardLayout />
       </Route>
 
       <Route path="/user/mea-attestation">
@@ -114,15 +111,6 @@ function Router() {
         </UserDashboardLayout>
       </Route>
 
-      <Route path="/user/e-visa">
-        <UserDashboardLayout>
-          <UserServicePage
-            title="E-Visa"
-            serviceType="evisa"
-            form={<EVisaForm />}
-          />
-        </UserDashboardLayout>
-      </Route>
 
       <Route path="/user/translation">
         <UserDashboardLayout>
@@ -134,25 +122,7 @@ function Router() {
         </UserDashboardLayout>
       </Route>
 
-      <Route path="/user/meet-greet">
-        <UserDashboardLayout>
-          <UserServicePage
-            title="Meet & Greet"
-            serviceType="meet_greet"
-            form={<MeetGreetForm />}
-          />
-        </UserDashboardLayout>
-      </Route>
 
-      <Route path="/user/assistant-appointment">
-        <UserDashboardLayout>
-          <UserServicePage
-            title="Assistant & Appointment"
-            serviceType="assistant_appointment"
-            form={<AssistanceAppointmentForm />}
-          />
-        </UserDashboardLayout>
-      </Route>
 
       <Route path="/user/dummy-ticket">
         <UserDashboardLayout>
@@ -182,9 +152,10 @@ function Router() {
         )}
       </Route>
 
-      <Route path="/user/transactions">
+
+      <Route path="/user/applications">
         <UserDashboardLayout>
-          <TransactionHistory />
+          <UserApplications />
         </UserDashboardLayout>
       </Route>
 
@@ -194,8 +165,15 @@ function Router() {
         </UserDashboardLayout>
       </Route>
 
-      <Route path="/payment-success" component={PaymentSuccess} />
-      <Route path="/payment-failure" component={PaymentFailure} />
+      <Route path="/user/delete-account">
+        <UserDashboardLayout>
+          <div className="max-w-2xl">
+            <h1 className="text-2xl font-bold text-slate-900 mb-4">Delete account</h1>
+            <DeleteAccountPanel />
+          </div>
+        </UserDashboardLayout>
+      </Route>
+
 
       <Route path="/admin">
         <Redirect to="/admin/login"/>
@@ -233,17 +211,7 @@ function Router() {
         </AdminLayout>
       </Route>
 
-      <Route path="/admin/e-visa">
-        <AdminLayout>
-          <EVisaAdmin />
-        </AdminLayout>
-      </Route>
 
-      <Route path="/admin/assistant-appointment">
-        <AdminLayout>
-          <AssistantAppointmentAdmin />
-        </AdminLayout>
-      </Route>
 
       <Route path="/admin/dummy-ticket">
         <AdminLayout>
@@ -257,20 +225,16 @@ function Router() {
         </AdminLayout>
       </Route>
 
-      <Route path="/admin/meet-greet">
-        <AdminLayout>
-          <MeetGreetAdmin />
-        </AdminLayout>
-      </Route>
       <Route path="/admin/hrd-attestation">
         <AdminLayout>
           <HrdAttestationAdmin />
         </AdminLayout>
       </Route>
 
-      <Route path="/admin/payments">
+
+      <Route path="/admin/security">
         <AdminLayout>
-          <AdminPayments />
+          <AdminSecurity />
         </AdminLayout>
       </Route>
 
@@ -302,6 +266,8 @@ function Router() {
       />
       <Route path="/visa/sticker-visa" component={StickerVisa} />
       <Route path="/visa/e-visa" component={EVisa} />
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/delete-account" component={DeleteAccount} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -313,7 +279,7 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <FloatingSiteWidgets />
-        <Router />
+        <PublicSiteFrame><Router /></PublicSiteFrame>
       </TooltipProvider>
     </QueryClientProvider>
   );

@@ -30,12 +30,12 @@ const DummyTicketBanner: React.FC = () => {
 
   return (
     <>
-      <Header />
+      <Header /><main className="public-content">
       <DummyHero />
       <DummyTicketInsuranceService/>
       <TravelInsurancePackages/>
       <DummyTicketProcess/>
-      <Footer />
+      </main><Footer />
     </>
   );
 };

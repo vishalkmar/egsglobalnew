@@ -1,7 +1,15 @@
+import BrandLogo from "@/components/BrandLogo";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { GraduationCap, ShieldCheck, BarChart3, Users, Settings, Mail, KeyRound, ArrowRight, Phone } from "lucide-react";
 import { z } from "zod";
 import { authAPI } from "../../lib/api";
+import { getCurrentUser } from "../../lib/http";
+
+/** Only allow same-site relative redirects after login (no open redirect) */
+const safeNext = () => {
+  const next = new URLSearchParams(window.location.search).get("next") || "";
+  return /^\/(?!\/)[\w\-/?=&%.]*$/.test(next) && !next.startsWith("/user/login") ? next : "/user/dashboard";
+};
 
 const OTP_LEN = 6;
 const EGS_BRAND = "#294d6b";
@@ -31,9 +39,6 @@ const phoneSchema = z
   .regex(/^\d{10,}$/, "Phone 10+ digits");
 
 export default function UserLogin() {
-  // Token management
-  const getToken = () => localStorage.getItem("authToken") || localStorage.getItem("token");
-  
   // State management
   const [step, setStep] = useState<"email" | "otp" | "profile">("email");
   const [email, setEmail] = useState("");
@@ -42,8 +47,6 @@ export default function UserLogin() {
   const [phone, setPhone] = useState("");
 
   // Flags for conditional steps
-  const [userExists, setUserExists] = useState(false);
-  const [needsProfile, setNeedsProfile] = useState(false);
 
   // UI states
   const [sending, setSending] = useState(false);
@@ -71,9 +74,9 @@ export default function UserLogin() {
 
   // Redirect if already logged in
   useEffect(() => {
-    const token = getToken();
-    if (!token) return;
-    window.location.replace("/user/dashboard");
+    getCurrentUser().then((u) => {
+      if (u) window.location.replace(safeNext());
+    });
   }, []);
 
   // Utility: Mask email
@@ -103,9 +106,7 @@ export default function UserLogin() {
     setEmailError("");
 
     try {
-      const res = await authAPI.sendOTP(email.trim());
-      setUserExists(res.data.exists);
-      setNeedsProfile(res.data.needsProfile);
+      await authAPI.sendOTP(email.trim());
       setStep("otp");
       setCooldown(30);
       resetOtp();
@@ -123,30 +124,11 @@ export default function UserLogin() {
     setOtpError("");
 
     try {
-      // If new user (needsProfile), pass name+phone here
-      // If returning user (userExists), name+phone can be empty
-      const res = await authAPI.verifyOTP(
-        email.trim(),
-        otpValue,
-        needsProfile ? name.trim() : undefined,
-        needsProfile ? phone.trim() : undefined
-      );
-
-      // Save token
-      if (res.data.token) {
-        localStorage.setItem("authToken", res.data.token);
-        localStorage.setItem("token", res.data.token);
-        if (res.data.user) {
-          localStorage.setItem("user", JSON.stringify(res.data.user));
-        }
-      }
-
-      // If user needs to complete profile later, go to profile step
-      if (needsProfile && res.data.needsProfile) {
-        setStep("profile");
+      const res = await authAPI.verifyOTP(email.trim(), otpValue);
+      if (res.data?.needsProfile) {
+        setStep("profile"); // new account: name + phone next
       } else {
-        // Direct redirect - use replace to prevent back button issues
-        window.location.replace("/user/dashboard");
+        window.location.replace(safeNext()); // session cookie is set by the server
       }
     } catch (err: any) {
       setOtpError(err.response?.data?.message || err.message || "OTP verification failed");
@@ -163,15 +145,8 @@ export default function UserLogin() {
     setProfileError("");
 
     try {
-      const res = await authAPI.completeProfile(email.trim(), name.trim(), phone.trim());
-      if (res.data?.token) {
-        localStorage.setItem("authToken", res.data.token);
-        localStorage.setItem("token", res.data.token);
-      }
-      if (res.data?.user) {
-        localStorage.setItem("user", JSON.stringify(res.data.user));
-      }
-      window.location.href = "/user/dashboard";
+      await authAPI.completeProfile(name.trim(), phone.trim());
+      window.location.replace(safeNext());
     } catch (err: any) {
       setProfileError(err.response?.data?.message || err.message || "Failed to complete profile");
     } finally {
@@ -260,7 +235,7 @@ export default function UserLogin() {
             />
             <div className="relative z-10">
               <div className="h-14 w-14 rounded-full bg-white/15 flex items-center justify-center">
-                <GraduationCap className="h-7 w-7" />
+                <BrandLogo compact className="brand-logo--on-dark" />
               </div>
 
               <div className="mt-8">
@@ -284,7 +259,7 @@ export default function UserLogin() {
             <div className="max-w-md mx-auto">
               <div className="lg:hidden text-center mb-6">
                 <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#294d6b]/10 text-[#294d6b]">
-                  <GraduationCap className="h-6 w-6" />
+                  <BrandLogo compact />
                 </div>
                 <p className="mt-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#294d6b]">
                   Evren Global Solution
