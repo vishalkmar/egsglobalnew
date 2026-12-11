@@ -1,3 +1,5 @@
+import { apiFetch } from "@/lib/http";
+
 export type UploadedDoc = {
   index: number;
   url: string;
@@ -6,29 +8,33 @@ export type UploadedDoc = {
   size: number;
 };
 
-/** Uploads one file to Cloudinary and returns its URL + metadata. */
+const MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Uploads one file through our backend (POST /api/uploads), which stores it on Cloudinary.
+ * No Cloudinary settings live in the browser. Needs a logged-in user.
+ */
 export async function uploadToCloudinary(file: File, index: number): Promise<UploadedDoc> {
-  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || "";
-  const preset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || "";
-  if (!cloudName || !preset) throw new Error("File upload is not configured. Please contact support.");
+  if (file.size > MAX_BYTES) throw new Error(`${file.name} is larger than 5 MB.`);
 
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("upload_preset", preset);
-
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
+  const res = await apiFetch("/uploads", {
     method: "POST",
-    body: fd,
+    body: file,
+    headers: { "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(file.name) },
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error?.message || `Upload failed for ${file.name}`);
+  if (!res.ok || !data?.file?.url) {
+    const err: any = new Error(data?.message || `Upload failed for ${file.name}`);
+    err.status = res.status;
+    throw err;
+  }
 
   return {
     index,
-    url: String(data?.secure_url || data?.url || ""),
-    originalName: file.name,
-    mimeType: file.type,
-    size: file.size,
+    url: String(data.file.url),
+    originalName: String(data.file.originalName || file.name),
+    mimeType: String(data.file.mimeType || file.type),
+    size: Number(data.file.size || file.size),
   };
 }
 
